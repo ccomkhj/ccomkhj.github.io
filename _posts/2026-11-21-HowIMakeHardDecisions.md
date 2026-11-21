@@ -15,7 +15,7 @@ ai_researched: false
 
 At hexafarms, some customers asked for video processing. They thought it would solve a problem they had, so I built it. The feature worked well technically, but customers rarely used it and keeping it running took engineering effort. I decided to drop it. What stayed with me was how quickly I’d gone from hearing a request to building a feature. I still needed to understand the customer’s problem well enough to tell whether video processing would help.
 
-I read *Decisive* by Chip Heath and Dan Heath because I wanted to get better at making these calls. I like to move fast, and sometimes I make a bet before I’ve looked closely at what I’m betting on. The book gave me a few ways to think through those choices, whether I’m deciding what to build or what to do next in my career. [*Decisive* summary](https://attachments.convertkitcdnm.com/4065/2d7bd879-b5d9-4a6e-855c-e301c7253c49/Decisive.pdf)
+I read *Decisive* by Chip Heath and Dan Heath because I wanted to get better at making these calls. I like to move fast, and sometimes I make a bet before I’ve looked closely at what I’m betting on. The book gave me a few ways to think through those choices, whether I’m deciding what to build or what to do next in my career. [*Decisive* on Amazon](https://www.amazon.com/dp/0307956393)
 
 ## Look for a third option
 
