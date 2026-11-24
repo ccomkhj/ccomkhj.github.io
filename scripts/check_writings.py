@@ -178,13 +178,16 @@ def build_without_featured(dest: Path, work: Path):
 
 def check_index(dest: Path):
     """/writings/: the JSON index, the Featured shelf and the server-rendered rows."""
-    page = (dest / "writings" / "index.html").read_text(encoding="utf-8")
+    page = (dest / "writings" / "explorer" / "index.html").read_text(encoding="utf-8")
     base = baseurl(page)
     whole, raw = json_script(page, "wr-data")
     check(raw is not None, "/writings/ carries the post index as a JSON script")
     check(whole is not None and "<" not in raw, "the post index has no raw '<' (titles and notes can't end the script)")
     data = json.loads(raw)
     posts = data["posts"]
+    timeline = Tree((dest / "writings" / "index.html").read_text(encoding="utf-8"))
+    check(timeline.links_inside("entry") == [p["u"] for p in posts],
+          "the Timeline links every post in newest-first order")
     n_rows = int(re.search(r'<span id="wr-n">(\d+) writings</span>', page).group(1))
     check(len(posts) == n_rows, f"the index has one entry per post ({len(posts)} vs {n_rows})")
     keys = {"t", "u", "d", "tags", "x", "w", "ai", "f", "rank", "note"}
@@ -334,7 +337,7 @@ def check_articles(dest: Path, posts, base, note_for_default):
 
 
 def check_zero_featured(dest: Path):
-    writings = (dest / "writings" / "index.html").read_text(encoding="utf-8")
+    writings = (dest / "writings" / "explorer" / "index.html").read_text(encoding="utf-8")
     home = (dest / "index.html").read_text(encoding="utf-8")
     posts = json.loads(json_script(writings, "wr-data")[1])["posts"]
     check(not any(p["f"] for p in posts), "zero Featured: no post is Featured")

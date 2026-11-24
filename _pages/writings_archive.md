@@ -1,7 +1,7 @@
 ---
 # title: "Writings"
 permalink: /writings/
-layout: writings
+layout: writings-timeline
 author_profile: true
 # collection: posts
 # entries_layout: list

@@ -59,7 +59,7 @@ async function writingsDesktop(browser, origin) {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(origin + "/writings/");
+  await page.goto(origin + "/writings/explorer/");
 
   check(await folder(page) === "All writings", "/writings/ opens on All writings");
   const shelf = await page.$$eval(".wr-shelf li", (lis) => lis.filter((li) => li.offsetParent).map((li) => li.querySelector("a").textContent));
@@ -141,7 +141,7 @@ async function writingsDesktop(browser, origin) {
   check(true, "hash changes and Back move between folders");
 
   /* keyboard: the filter is reachable and shows focus */
-  await page.goto(origin + "/writings/");
+  await page.goto(origin + "/writings/explorer/");
   let reached = false;
   for (let i = 0; i < 40 && !reached; i++) {
     await page.keyboard.press("Tab");
@@ -197,7 +197,7 @@ async function home(browser, origin) {
 async function articles(browser, origin) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(origin + "/writings/");
+  await page.goto(origin + "/writings/explorer/");
   const urls = await page.evaluate(() => JSON.parse(document.getElementById("wr-data").textContent).posts
     .filter((p) => p.t.startsWith("Fixture")).reduce((o, p) => (o[p.t.slice(8, 9)] = p.u, o), {}));
   await page.goto(origin + urls.A.slice(base.length));
@@ -214,7 +214,7 @@ async function narrow(browser, origin, urls) {
   for (const width of [375, 768]) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce", hasTouch: width < 700, isMobile: width < 700 });
     const page = await ctx.newPage();
-    await page.goto(origin + "/writings/");
+    await page.goto(origin + "/writings/explorer/");
     check(await noHScroll(page), `${width}px: /writings/ has no horizontal scroll`);
     check(await page.isVisible("#wr-ai") && await page.isVisible(".wr-shelf"), `${width}px: the filter and shelf are visible`);
     await page.selectOption("#wr-ai", "ai");
@@ -239,7 +239,7 @@ async function narrow(browser, origin, urls) {
 async function motion(browser, origin) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto(origin + "/writings/");
+  await page.goto(origin + "/writings/explorer/");
   check(!(await page.$("#wr-paper .wr-cursor")) && /Labels|Topics/.test(await page.textContent("#wr-paper")), "reduced motion: the preview appears at once");
   await page.goto(origin + "/");
   check(await page.isVisible(".welcome98-desc ol a"), "reduced motion: the Featured picks appear at once");
@@ -249,7 +249,7 @@ async function motion(browser, origin) {
 async function noJs(browser, origin) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto(origin + "/writings/#featured");
+  await page.goto(origin + "/writings/explorer/#featured");
   const n = await page.$$eval(".wr-shelf li", (lis) => lis.length);
   check(n > 3 && await page.$$eval(".wr-shelf li", (lis) => lis.every((li) => li.offsetParent)), `no JS: #featured shows all ${n} picks`);
   check(!(await page.isVisible(".wr-shelf-all")), "no JS: the self-link See all is hidden");

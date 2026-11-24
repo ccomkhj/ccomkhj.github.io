@@ -165,7 +165,7 @@ def check_posts_json(page: str, dest: Path):
           "every entry has exactly title, url, date and tag")
     check(all(p["title"] and p["tag"] for p in posts), "no entry has an empty title or tag")
     check(all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p["date"]) for p in posts), "dates are YYYY-MM-DD")
-    writings = (dest / "writings" / "index.html").read_text(encoding="utf-8")
+    writings = (dest / "writings" / "explorer" / "index.html").read_text(encoding="utf-8")
     index = re.search(r'<script id="wr-data" type="application/json">(.*?)</script>', writings, re.S)
     newest = json.loads(index.group(1))["posts"][0]["u"] if index else None
     check(posts[:1] and posts[0]["url"] == newest, f"it is the newest post on /writings/ ({newest})")
@@ -223,7 +223,7 @@ def check_tag_anchors(dest: Path, base: str, post_url: str):
     """Posts link their tags to /writings/#<tag> (address bar, Tags, "All N posts in <tag>"),
     each a folder the Explorer opens; the old /tags/#<tag> page still opens its tags."""
     post = built_page(dest, post_url, base).read_text(encoding="utf-8")
-    writings = (dest / "writings" / "index.html").read_text(encoding="utf-8")
+    writings = (dest / "writings" / "explorer" / "index.html").read_text(encoding="utf-8")
     data = re.search(r'id="wr-data"[^>]*>(.*?)</script>', writings, re.S)
     folders = {folder_slug(t) for p in json.loads(data.group(1))["posts"] for t in p["tags"]} if data else set()
     targets = set(re.findall(r'href="[^"]*/writings/#([^"]+)"', post))
