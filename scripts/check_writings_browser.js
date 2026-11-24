@@ -236,6 +236,32 @@ async function narrow(browser, origin, urls) {
   }
 }
 
+async function writingsTheme(browser, origin, articleUrl) {
+  for (const width of [375, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const appearance = () => page.evaluate(() => {
+      const windowFrame = document.querySelector(".writings-window");
+      const bounds = windowFrame.getBoundingClientRect();
+      const titleBar = getComputedStyle(windowFrame.querySelector(".title-bar"));
+      const surface = getComputedStyle(windowFrame.querySelector(".writings-surface"));
+      const heading = getComputedStyle(windowFrame.querySelector(".writings-heading"));
+      return [bounds.x, bounds.y, bounds.width, titleBar.backgroundImage,
+        surface.backgroundColor, surface.boxShadow, heading.fontFamily, heading.fontSize, heading.color];
+    });
+    await page.goto(origin + "/writings/");
+    const timeline = await appearance();
+    check(await noHScroll(page), `${width}px: the writings timeline fits`);
+    await shot(page, `timeline-${width}`);
+    await page.locator(".timeline .entry a").filter({ hasText: "Fixture A" }).click();
+    await page.waitForURL(origin + articleUrl.slice(base.length));
+    check(JSON.stringify(await appearance()) === JSON.stringify(timeline),
+      `${width}px: the timeline and article share frame geometry, colors and heading typography`);
+    await page.getByRole("link", { name: "Close, back to Writings" }).click();
+    await page.waitForURL(origin + "/writings/");
+    await page.close();
+  }
+}
+
 async function motion(browser, origin) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
@@ -275,6 +301,7 @@ async function noJs(browser, origin) {
     await home(browser, origin);
     const urls = await articles(browser, origin);
     await narrow(browser, origin, urls);
+    await writingsTheme(browser, origin, urls.A);
     await motion(browser, origin);
     await noJs(browser, origin);
   } catch (e) {

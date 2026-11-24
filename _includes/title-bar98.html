@@ -12,6 +12,6 @@
     <button aria-label="Minimize" tabindex="-1" aria-hidden="true"></button>
     <button aria-label="Maximize" tabindex="-1" aria-hidden="true"></button>
     {%- endunless %}
-    <a class="title-bar-close" href="{{ close_url | relative_url }}" aria-label="Close" title="Close"></a>
+    <a class="title-bar-close" href="{{ close_url | relative_url }}" aria-label="{{ include.close_label | default: 'Close' | escape }}" title="Close"></a>
   </div>
 </div>

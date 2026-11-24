@@ -2,26 +2,27 @@
 layout: default
 ---
 <style>
-.timeline {max-width:940px;margin:24px auto;font:16px/1.45 Tahoma,Arial,sans-serif;color:#191c24}
-.timeline .sheet {background:#fffef4;margin:4px;padding:clamp(14px,4vw,42px);border:2px inset silver}
-.timeline .path {padding:6px 10px;font:14px monospace}
+.timeline .sheet {max-width:960px;margin:0 auto;font:16px/1.45 var(--writings-font)}
 .timeline .controls,.timeline .entry {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.timeline .controls {flex-wrap:wrap}
-.timeline h1 {font:bold clamp(30px,5vw,46px)/1.1 Georgia,serif;margin:0}
-.timeline h2 {font:bold 22px Georgia,serif;color:#26345f;border-bottom:2px solid #838994;padding-bottom:5px;margin:25px 0 0}
-.timeline .entry {padding:10px 2px;border-bottom:1px solid #d9d8ce}
-.timeline a {color:#172656}.timeline .entry a {text-decoration:none}.timeline a:hover,.timeline a:focus-visible{text-decoration:underline}
-.timeline time {font:13px monospace;color:#54545a;white-space:nowrap}
+.timeline .controls {align-items:center;flex-wrap:wrap}
+.timeline #timeline-filter {display:flex;align-items:center;gap:6px;margin:0;font:13px var(--w98-font-ui)}
+.timeline h2 {font-size:22px;border-bottom:1px solid var(--writings-line);padding-bottom:5px;margin:25px 0 0}
+.timeline .entry {padding:10px 2px;border-bottom:1px solid var(--writings-line)}
+.timeline .sheet a {color:var(--w98-select-bg)}.timeline .entry a {text-decoration:none}.timeline a:hover,.timeline a:focus-visible{text-decoration:underline}
+.timeline time, .timeline [role="status"] {font-size:13px;color:var(--writings-muted)}
+.timeline time {white-space:nowrap}
 .timeline select {font:inherit;height:auto}
 .timeline [hidden] {display:none!important}
 @media(max-width:600px){.timeline .entry{flex-direction:column;gap:2px}}
 </style>
-<div class="window timeline">
+<main class="writings-frame timeline" id="main">
+<div class="window writings-window">
   {% include title-bar98.html title="📂 Writings - Huijo's Computer" %}
-  <div class="path">C:&#92;Writings</div>
+  <div class="writings-address"><span>Address</span><span class="field98 writings-address__path">C:&#92;Writings</span></div>
+  <div class="field98 read98 writings-surface">
   <div class="sheet">
     <div class="controls">
-      <h1 id="timeline-heading">All writings</h1>
+      <h1 id="timeline-heading" class="writings-heading">All writings</h1>
       <label hidden id="timeline-filter">Category
         <select><option value="">All</option>{% for name in site.data.tags %}{% if name.group != 'Other' %}<option>{{ name.group }}</option>{% else %}{% for tag in name.tags %}<option>{{ tag.name }}</option>{% endfor %}{% endif %}{% endfor %}</select>
       </label>
@@ -41,7 +42,9 @@ layout: default
     {% endfor %}
     <p><a id="explorer-link" href="{{ '/writings/explorer/' | relative_url }}">Open Writings Explorer</a></p>
   </div>
+  </div>
 </div>
+</main>
 <script>
 (() => {
   const groups = {{ site.data.tags | jsonify }};

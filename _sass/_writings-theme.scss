@@ -1,0 +1,80 @@
+/* Shared frame and document styles for the writings timeline and reader. */
+#main.writings-frame {
+  --writings-ink: #172033;
+  --writings-muted: #5f6878;
+  --writings-line: #d9dee7;
+  --writings-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 1280px;
+  width: calc(100% - 32px);
+  padding: 24px 0 2.5rem;
+}
+
+.writings-window,
+article.page .writings-window.page__inner-wrap {
+  background: var(--w98-face);
+  box-shadow: var(--w98-bevel-raised);
+  margin: 0;
+  padding: 3px;
+}
+
+.writings-window > .title-bar .title-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.writings-window > .title-bar .title-bar-controls {
+  flex: none;
+}
+
+.writings-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 3px;
+  font: 11px/1.4 var(--w98-font);
+  color: var(--w98-text);
+}
+
+.writings-address__path {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  a { color: var(--w98-select-bg); }
+}
+
+.writings-surface {
+  padding: clamp(24px, 5vw, 80px);
+  color: var(--writings-ink);
+}
+
+.timeline .writings-heading,
+article.page .writings-heading {
+  background: transparent;
+  color: var(--writings-ink);
+  font: 700 clamp(30px, calc(22px + 1.6vw), 42px)/1.15 var(--writings-font);
+  letter-spacing: -0.015em;
+  margin: 0;
+  padding: 0;
+  text-wrap: balance;
+}
+
+@media (max-width: 768px) {
+  #main.writings-frame {
+    width: calc(100% - 16px);
+    padding-top: 8px;
+  }
+}
+
+@media print {
+  #main.writings-frame {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -23,7 +23,7 @@ layout: default
   {% endunless %}
 {% endif %}
 
-<div id="main" role="main">
+<div id="main" role="main"{% if is_post %} class="writings-frame"{% endif %}>
   {% include sidebar.html %}
 
   <article class="page h-entry{% if is_post %} post-reader{% endif %}" itemscope itemtype="https://schema.org/CreativeWork">
@@ -32,28 +32,21 @@ layout: default
     {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{% endif %}
     {% if page.last_modified_at %}<meta itemprop="dateModified" content="{{ page.last_modified_at | date_to_xmlschema }}">{% endif %}
 
-    <div class="page__inner-wrap">
+    <div class="page__inner-wrap{% if is_post %} window writings-window{% endif %}">
       {% if is_post %}
-        <div class="post-reader__titlebar">
-          <span class="post-reader__titlebar-text">Reader — {{ page.title | markdownify | strip_html | strip_newlines }}</span>
-          <span class="post-reader__window-controls">
-            <span aria-hidden="true">_</span><span aria-hidden="true">□</span><a href="{{ '/writings/' | relative_url }}" aria-label="Close, back to Writings" title="Close">×</a>
-          </span>
-        </div>
-        <div class="post-reader__menubar" aria-hidden="true">
-          <span>File</span><span>View</span><span>Navigate</span><span>Help</span>
-        </div>
-        <nav class="post-reader__addressbar" aria-label="Breadcrumb">
-          <strong>Address</strong>
-          <span><a href="{{ '/writings/' | relative_url }}">Writings</a>{% if page.tags.size > 0 %} / <a href="{{ '/writings/' | relative_url }}#{{ page.tags[0] | slugify }}">{{ page.tags[0] }}</a>{% endif %} / {{ page.title | markdownify | strip_html | strip_newlines }}</span>
+        {% capture reader_title %}📄 {{ page.title | markdownify | strip_html | strip_newlines }} - Reader{% endcapture %}
+        {% include title-bar98.html title=reader_title close="/writings/" close_label="Close, back to Writings" %}
+        <nav class="writings-address" aria-label="Breadcrumb">
+          <span>Address</span>
+          <span class="field98 writings-address__path"><a href="{{ '/writings/' | relative_url }}">C:&#92;Writings</a>{% if page.tags.size > 0 %} &#92; <a href="{{ '/writings/' | relative_url }}#{{ page.tags[0] | slugify }}">{{ page.tags[0] }}</a>{% endif %} &#92; {{ page.title | markdownify | strip_html | strip_newlines }}</span>
         </nav>
-        <div class="post-reader__viewport">
+        <div class="field98 read98 writings-surface">
           <div class="post-reader__paper">
       {% endif %}
 
       {% unless page.header.overlay_color or page.header.overlay_image %}
         <header>
-          {% if page.title %}<h1 id="page-title" class="page__title p-name" itemprop="headline">
+          {% if page.title %}<h1 id="page-title" class="page__title p-name{% if is_post %} writings-heading{% endif %}" itemprop="headline">
             <a href="{{ page.url | absolute_url }}" class="u-url" itemprop="url">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</a>
           </h1>{% endif %}
           {% include page__meta.html %}
