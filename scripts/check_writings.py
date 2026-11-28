@@ -359,9 +359,11 @@ def main():
     check_validator()
     if keep:
         shutil.rmtree(keep, ignore_errors=True)
-    dest = keep or Path(tempfile.mkdtemp(prefix="check-writings-"))
-    zero = Path(tempfile.mkdtemp(prefix="check-writings-zero-"))
-    work = Path(tempfile.mkdtemp(prefix="check-writings-src-"))
+    # resolve(): on macOS the temp dir sits behind the /var -> /private/var symlink, and Jekyll's
+    # safe mode rejects an include whose real path is outside the (unresolved) source dir.
+    dest = keep or Path(tempfile.mkdtemp(prefix="check-writings-")).resolve()
+    zero = Path(tempfile.mkdtemp(prefix="check-writings-zero-")).resolve()
+    work = Path(tempfile.mkdtemp(prefix="check-writings-src-")).resolve()
     try:
         build_with_fixtures(dest)
         posts, ranked, base = check_index(dest)
