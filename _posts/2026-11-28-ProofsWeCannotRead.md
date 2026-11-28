@@ -22,9 +22,9 @@ The Riemann hypothesis was new to me, so I read up on it. It's about primes: how
 
 ## How the proof was made
 
-What got me was the process. The mathematician at Anthropic described a formal proof of roughly 15 to 17 million lines of Lean. Nobody writes that much by hand. It only works because Lean can check every step, so Claude could write something, run the checker, and try again, over and over. As an AI engineer I get why it has to be built this way.
+What got me was the process. [Levent Alpöge](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/), a mathematician at Anthropic, released the proof as about 17 million lines of Lean. Nobody writes that much by hand. It only works because Lean can check every step, so Claude could write something, run the checker, and try again, over and over. As an AI engineer I get why it has to be built this way.
 
-His part was guidance. He said his first 650 ideas all failed. He kept going, coverage of the proof crept from 41% to 60%, and eventually the whole thing went through. So he understands the proof at a high level. The details were written by Claude (Fable), and I don't think he knows every step. I find that stunning, and a little strange: the proof is done and checked, and the hard part left is for humans to understand it.
+Alpöge's part was guidance. He said his first 650 ideas all failed. He kept going, coverage of the proof crept from 41% to 60%, and eventually the whole thing went through. So he understands the proof at a high level. The details were written by Claude (Fable), and I don't think he knows every step. I find that stunning, and a little strange: the proof is done and checked, and the hard part left is for humans to understand it.
 
 ## A smaller version in my own work
 
