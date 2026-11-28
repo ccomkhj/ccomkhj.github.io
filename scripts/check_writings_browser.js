@@ -100,13 +100,13 @@ async function writingsDesktop(browser, origin) {
   check(!(await page.$("#wr-paper b")), "no markup from the note reaches the preview");
 
   /* empty state */
-  await page.fill("#wr-q", "");
-  await page.selectOption("#wr-ai", "unknown");
-  check((await rows(page)).length === 0 && /No matching writings/.test(await page.textContent("#wr-files")), "Featured + Unclassified is empty, with a message");
+  await page.fill("#wr-q", "Fixture A");
+  await page.selectOption("#wr-ai", "not_ai");
+  check((await rows(page)).length === 0 && /No matching writings/.test(await page.textContent("#wr-files")), "Featured + Not AI-researched + “Fixture A” is empty, with a message");
   check(/Pick a writing/.test(await page.textContent("#wr-paper")), "the empty result clears the preview");
   check(await page.$eval('[data-h="random"]', (b) => b.disabled), "Surprise me is disabled on an empty result");
   await page.click('[data-h="clearai"]');
-  check(await page.$eval("#wr-ai", (s) => s.value) === "all" && (await rows(page)).length === nFeatured, "Clear provenance filter recovers the list");
+  check(await page.$eval("#wr-ai", (s) => s.value) === "all" && (await rows(page)).length === 1, "Clear provenance filter recovers the list");
   check(await page.evaluate(() => document.activeElement.id) === "wr-ai", "focus lands on the provenance select after clearing");
 
   /* changing folder: search resets, provenance stays */
@@ -114,7 +114,7 @@ async function writingsDesktop(browser, origin) {
   await page.fill("#wr-q", "a");
   await page.click('.wr-node[data-key="all"]');
   check(await page.inputValue("#wr-q") === "" && await page.$eval("#wr-ai", (s) => s.value) === "not_ai", "a folder change clears search but keeps the provenance filter");
-  check((await rowBadges(page)).every((b) => !b.includes("AI-researched") && !b.includes("Unclassified")), "Not AI-researched shows only ai: false posts");
+  check((await rowBadges(page)).every((b) => !b.includes("AI-researched")), "Not AI-researched shows only ai: false and unclassified posts");
   check(!(await page.$eval(".wr-shelf", (s) => s.hidden)), "the shelf is back in All writings");
 
   /* Surprise me and Newest stay inside the filter */

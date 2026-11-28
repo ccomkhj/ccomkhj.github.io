@@ -109,7 +109,7 @@ note is not "low quality".
   A Featured post needs explicit `ai_researched`, a front-matter `excerpt` that honestly
   describes it, and a unique rank. Before featuring, check the central argument, key numbers,
   firsthand claims ("I built", "I measured"), and evidence. Unfeature by deleting both keys.
-- **Legacy posts:** posts without `ai_researched` show as "Unclassified". Only files listed in
+- **Legacy posts:** posts without `ai_researched` render like `false` (no badge). Only files listed in
   `scripts/legacy_unclassified_posts.txt` may omit it. Never add a post there; once a legacy post
   is classified, delete its line. Do not classify posts by guesswork (title, date, or style
   alone).

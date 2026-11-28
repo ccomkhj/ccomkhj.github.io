@@ -98,8 +98,6 @@ def labels(p) -> list:
     out = ["Featured"] if p["f"] else []
     if p["ai"] is True:
         out.append("AI-researched")
-    elif p["ai"] is None:
-        out.append("Unclassified")
     return out
 
 
@@ -243,11 +241,11 @@ def check_index(dest: Path):
     missing = [u for u, _, _ in rows if not built_page(dest, u, base).exists()]
     check(not missing, f"every row links a built page {missing[:3]}")
     words = set(badge_words(page))
-    check(words <= {"Featured", "AI-researched", "Unclassified"}, f"/writings/ badges use only the three label words {words}")
+    check(words <= {"Featured", "AI-researched"}, f"/writings/ badges use only the two label words {words}")
     select = re.search(r'<label>Provenance <select id="wr-ai"[^>]*>(.*?)</select>', page, re.S)
     check(select is not None and re.findall(r'<option value="([^"]+)">([^<]+)</option>', select.group(1)) ==
-          [("all", "All provenance"), ("ai", "AI-researched"), ("not_ai", "Not AI-researched"), ("unknown", "Unclassified")],
-          "a labelled native provenance select offers All / AI-researched / Not AI-researched / Unclassified")
+          [("all", "All provenance"), ("ai", "AI-researched"), ("not_ai", "Not AI-researched")],
+          "a labelled native provenance select offers All / AI-researched / Not AI-researched")
     return posts, ranked, base
 
 
@@ -295,21 +293,18 @@ def check_articles(dest: Path, posts, base, note_for_default):
         page = article(dest, base, p["u"])
         block = provenance_block(page)
         check(bool(page), f"{prefix}: article is built")
-        if p["f"] or p["ai"] is not False:
+        if p["f"] or p["ai"] is True:
             check(bool(block), f"{prefix}: article shows a provenance block")
             title_at, block_at, body_at = page.find('id="page-title"'), page.find(block), page.find('class="page__content')
             check(-1 < title_at < block_at < body_at, f"{prefix}: the block sits under the title and date, before the body")
             check(badge_words(block) == labels(p), f"{prefix}: article badges {badge_words(block)} == {labels(p)}")
         else:
-            check(not block, f"{prefix}: no provenance block for an unfeatured not-AI-researched post")
+            check(not block, f"{prefix}: no provenance block for an unfeatured not-AI-researched or unclassified post")
         if p["ai"] is True:
             want = OVERRIDE_NOTE if prefix == "Fixture A" else note_for_default
             esc = want.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
             check(esc in block, f"{prefix}: article shows the effective note")
             check("not how far its details were independently verified" in block, f"{prefix}: the note disclaims verification")
-        if p["ai"] is None:
-            check("Research provenance has not yet been classified for this older post." in block,
-                  f"{prefix}: the Unclassified notice is shown")
         check("human" not in block.lower(), f"{prefix}: the provenance block makes no human-authorship claim")
     a_page = article(dest, base, by_prefix["Fixture A"]["u"])
     check("<b>not bold</b>" not in a_page and "&lt;/script&gt;&lt;b&gt;not bold&lt;/b&gt;" in a_page,

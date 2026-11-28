@@ -140,7 +140,7 @@ layout: default
           <a class="wr-shelf-all" href="#featured" data-key="featured">See all {{ featured_posts.size }} Featured →</a>
         </section>
         {%- endif %}
-        <div class="wr-sortrow"><span id="wr-n">{{ site.posts | size }} writings</span><span class="wr-ctl"><label>Provenance <select id="wr-ai" autocomplete="off"><option value="all">All provenance</option><option value="ai">AI-researched</option><option value="not_ai">Not AI-researched</option><option value="unknown">Unclassified</option></select></label><label>Sort by <select id="wr-sort" autocomplete="off"><option value="d|-1">Newest first</option><option value="d|1">Oldest first</option><option value="t|1">Title A–Z</option><option value="min|1">Quick reads first</option><option value="min|-1">Long reads first</option></select></label></span></div>
+        <div class="wr-sortrow"><span id="wr-n">{{ site.posts | size }} writings</span><span class="wr-ctl"><label>Provenance <select id="wr-ai" autocomplete="off"><option value="all">All provenance</option><option value="ai">AI-researched</option><option value="not_ai">Not AI-researched</option></select></label><label>Sort by <select id="wr-sort" autocomplete="off"><option value="d|-1">Newest first</option><option value="d|1">Oldest first</option><option value="t|1">Title A–Z</option><option value="min|1">Quick reads first</option><option value="min|-1">Long reads first</option></select></label></span></div>
         <div class="wr-files" id="wr-files">
           {%- for post in site.posts %}
           <div class="wr-file"><span class="ic">📄</span><div><a class="t" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><div class="m">{{ post.date | date: "%b %-d, %Y" }} · {{ post.tags | join: ", " }}{% include post-badges.html post=post %}</div></div></div>
@@ -214,20 +214,20 @@ layout: default
   var years = Array.from(new Set(posts.map(function (p) { return p.y; }))).sort().reverse();
   var nFeatured = posts.filter(function (p) { return p.f; }).length;
 
-  /* Research provenance, as filtered and labelled. "Not AI-researched" is ai: false, never a
-     claim that every word is human-written, so it gets no badge. */
+  /* Research provenance, as filtered and labelled. "Not AI-researched" is ai: false or a legacy
+     post without ai_researched (null), never a claim that every word is human-written, so it
+     gets no badge. */
   var AI = {
     all: { label: "All provenance", test: function () { return true; } },
     ai: { label: "AI-researched", test: function (p) { return p.ai === true; } },
-    not_ai: { label: "Not AI-researched", test: function (p) { return p.ai === false; } },
-    unknown: { label: "Unclassified", test: function (p) { return p.ai === null; } }
+    not_ai: { label: "Not AI-researched", test: function (p) { return p.ai !== true; } }
   };
   function labels(p) {
-    return [p.f && "Featured", p.ai === true ? "AI-researched" : p.ai === null && "Unclassified"].filter(Boolean);
+    return [p.f && "Featured", p.ai === true && "AI-researched"].filter(Boolean);
   }
   /* same words and classes as _includes/post-badges.html */
   function badges(p) {
-    var cls = { Featured: " badge98--featured", Unclassified: " badge98--quiet" };
+    var cls = { Featured: " badge98--featured" };
     var b = labels(p).map(function (l) { return '<span class="badge98' + (cls[l] || "") + '">' + l + "</span>"; }).join(" ");
     return b && ' <span class="badges98">' + b + "</span>";
   }
