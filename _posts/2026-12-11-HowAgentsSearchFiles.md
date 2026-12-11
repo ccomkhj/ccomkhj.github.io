@@ -7,147 +7,113 @@ tags:
   - Engineering
 classes: wide
 title: "How agents search files: grep first, index last"
-excerpt: "Six questions about agent file search, answered: local grep loops, Drive and OneDrive search APIs, md vs docx vs xlsx vs pdf, typos, long contracts, and when RAG is really needed."
+excerpt: "Six questions about agent file search: local grep loops, Drive and OneDrive search APIs, md vs docx vs xlsx vs pdf, typos, long contracts, and when RAG is needed."
 ai_researched: true
 ai_research_note: "The six questions are mine. AI did the research and wrote the explanations. Several sources could only be read through search summaries; the last section says which."
 ---
 
-I had six questions about how agents find files. How do they search locally? What changes on Google Drive and OneDrive? Do file formats matter? What happens when I mistype a keyword? How should long contracts and regulations be stored? And when is RAG really necessary?
+I had six questions about how agents find files. How do they search locally? What changes on Google Drive and OneDrive? Do file formats matter? What happens when I mistype a keyword? How should long contracts and regulations be stored? And when is RAG necessary?
 
-The short answer: an agent searches like an engineer at a terminal. It narrows by file name, greps for content, reads a small window, and tries again. An index exists only if somebody built one. That loop is strong on local text and gets weaker with every step away from it.
+An agent searches much like an engineer at a terminal. It narrows by file name, greps for content, reads a small window, and tries again. There is no index unless someone built one.
 
-## 1. Local files: find, grep, read, repeat
+## 1. Local files
 
-Claude Code keeps no index. The loop is:
+Claude Code keeps no index. It searches file names, greps content, reads the few files that look relevant, and refines the pattern. Each step is capped (at most 100 files per name search, 25,000 tokens per read), so the model narrows the pattern instead of reading everything. Boris Cherny, who leads Claude Code, has said early versions used RAG with a local vector database, and the team dropped it because agentic search worked better and avoided stale indexes and privacy issues. The cost is speed: exploring at runtime is slower than looking something up.
 
-1. Search file names to narrow the area.
-2. Grep the content, asking for file paths only.
-3. Read a bounded window of the few files worth opening.
-4. Refine the pattern and repeat.
+Cursor went the other way. It keeps an embedding index of the code and reports that adding semantic search on top of grep raised answer accuracy by 12.5% on its own benchmark.
 
-Every step is capped on purpose. In the current Claude Code docs, a file-name search returns at most 100 files, content search returns paths without line content by default, and one read returns at most 25,000 tokens and refuses a whole file over 256 KB. A truncated result tells the model to narrow the pattern. Forty file names cost a few hundred tokens, so the model spends real tokens only on the files that matter.
+Grep works well when the query shares words with the files: identifiers, error strings, config keys, article numbers. An index helps when the question is conceptual or the tree is too large to scan quickly.
 
-Why no index? Boris Cherny, who leads Claude Code, has said that early versions used RAG with a local vector database, and the team dropped it because agentic search worked better and was simpler, with no stale index and fewer privacy concerns. Anthropic also names the price: exploring at runtime is slower than retrieving something pre-computed.
+## 2. Google Drive and OneDrive
 
-Cursor takes the other side. It embeds code chunks and keeps the index in sync with a Merkle tree. Cursor reports that adding semantic search on top of grep raised answer accuracy by 12.5% on its own benchmark, and its agent still uses grep heavily.
+On a cloud drive the agent can't grep. It sends a query to the vendor's index, gets back a list of files, and needs a second call to read each one. Both APIs are keyword search.
 
-So grep wins when the query shares words with the files: identifiers, error strings, config keys, article numbers. An index helps when the question is conceptual or the tree is too big to scan quickly.
+**Google Drive** (`files.list` with `q`):
 
-## 2. Google Drive and OneDrive: someone else's keyword index
-
-On a cloud drive the agent can't grep. It sends a query to the vendor's index, gets a list of files, and needs a second call to read any of them. Both vendors' APIs are keyword search, and stricter than I expected.
-
-**Google Drive** (`files.list` with the `q` parameter):
-
-- `name contains 'Hello'` matches by prefix. It finds "HelloWorld"; `'World'` does not.
+- `name contains 'Hello'` matches by prefix, so it finds "HelloWorld", but `'World'` does not.
 - `fullText contains` matches whole tokens only. A phrase needs inner double quotes.
-- A `fullText` query cannot be combined with `orderBy`. Results always come back by relevance, so "the newest files mentioning X" takes a date filter or client-side sorting.
-- Reading goes through `files.export`, capped at 10 MB. Exporting a Sheet to CSV gives the first sheet only.
+- `fullText` can't be combined with `orderBy`, and exporting a Sheet to CSV gives only the first sheet.
 
-**Microsoft Graph** has two surfaces:
+**Microsoft Graph** `POST /search/query` takes KQL across everything the user can read and returns a snippet per hit, which helps the agent decide what to open.
 
-- `GET /drives/{id}/root/search(q='...')`: plain text, one drive, no snippets.
-- `POST /search/query`: KQL across everything the user can read, with a highlighted summary per hit. This is the better one for agents, because the snippet lets the model triage before opening files.
+KQL fails quietly. Terms without an operator are joined by AND, so a full sentence returns almost nothing. Operators must be uppercase. A space after `author:` turns the filter into a search for the word "author". The `*` wildcard only works at the end of a term.
 
-KQL has traps that return results without an error. Terms with no operator are an implicit AND, so a full sentence finds almost nothing. Operators must be uppercase. A space after `author:` turns the filter into a search for the word "author". The `*` wildcard only works at the end of a term.
+Long files are only partly indexed (Google's connector docs mention 1 MB of text per file; SharePoint stops at 2 million characters), so zero results doesn't prove the text isn't there. Semantic search, such as Microsoft's Copilot Retrieval API, is a separate paid product. On the plus side, connectors call these APIs with the user's own token, so the vendor enforces permissions. A self-built index would have to copy those rules.
 
-Three more things matter:
+So on a drive, the agent should send two or three distinctive keywords, try spelling variants itself, use filters, and open the top hits to confirm.
 
-- **Long files are only partly indexed.** Google's connector docs describe 1 MB of extracted text per file, and SharePoint stops parsing at 2 million characters. A phrase beyond the cutoff can't be found, even though the file can be read. So "no results" from a drive is weak evidence.
-- **Semantic search is a separate product.** Microsoft's Copilot Retrieval API takes a natural-language question and returns text extracts, but it needs a Copilot license or pay-as-you-go at USD 0.10 per call, with at most 25 results and 200 requests per user per hour. Plain `files.list` has no semantic mode.
-- **Permissions come for free.** Connectors call these APIs live with the user's own token, so the user sees only what they could open anyway. A self-built index has to copy the access rules and keep them current.
-
-In practice, an agent on a drive connector should send two or three distinctive keywords and never a sentence, generate spelling variants itself, use typed filters for author, type, and date, and open the top candidates to confirm.
-
-## 3. md, docx, xlsx, pdf: are the bytes the content?
+## 3. md, docx, xlsx, pdf
 
 | | Markdown | DOCX | XLSX | PDF |
 |---|---|---|---|---|
 | What the file is | The text itself | Zip of XML | Zip of XML | Glyphs placed on pages |
 | Plain grep | Works | Sees binary | Sees binary | Sees binary |
 | How an agent reads it | Directly, by line | Convert to Markdown | Run code (pandas, openpyxl) | Text layer, page images, or a layout parser |
-| What gets lost | Nothing | Tracked changes, comments, automatic clause numbers | Formulas, hidden sheets, dates | Reading order, tables, everything in a scan |
+| What gets lost | Nothing | Tracked changes, comments, automatic clause numbers | Formulas, hidden sheets, dates | Reading order, tables, all text in a scan |
 
-**Markdown** is the native format because search and reading work on the raw file.
+DOCX converts easily, but the defaults drop what a contract reviewer cares about. pandoc accepts all tracked changes and ignores comments unless you pass `--track-changes=all`. Automatic clause numbers are computed by Word at layout time, so extracted text can lose "12.3" while the body still says "see Clause 12.3".
 
-**DOCX** converts easily, but the defaults drop what a contract reviewer needs. pandoc accepts all tracked changes and ignores comments unless I pass `--track-changes=all`. Automatic clause numbers are computed by Word at layout time, so the extracted text can lose "12.3" while the body still says "see Clause 12.3".
+For XLSX, the answer is usually a calculation, so the agent should load the file in code. Flattening it to a table drops formulas and can show hidden sheets as normal content.
 
-**XLSX** should be queried, not read. The answer to a spreadsheet question is usually a computation, so the agent should load the file in code. Flattening to a table drops formulas and can expose hidden sheets as normal content.
+A simple PDF works with a text extractor, columns and tables need a layout-aware parser, and a scan needs OCR. Sending a PDF directly to Claude skips parsing, but a 100-page report costs roughly 300K to 460K tokens.
 
-**PDF** comes in three kinds. Born-digital with one column: a text extractor is enough. Columns, tables, and running headers: a layout-aware parser is needed. Scanned: there is no text at all until OCR. Sending a PDF natively to Claude avoids parsing, but each page costs about 1,500 to 3,000 text tokens plus up to 1,568 image tokens, so a 100-page report is roughly 300K to 460K tokens.
+What I'd do: convert each document to Markdown once at ingest, keep the original as the source of truth, and write page and section anchors into the converted text so a match can be traced back to the original.
 
-The pattern I'd follow: convert each document to Markdown once at ingest, keep the original as the source of truth, and write page and section anchors into the converted text so a grep hit maps back to a place a human can open.
+## 4. Typos
 
-## 4. Typos: only some layers forgive them
+- The model writes the query itself, so a common word like "recieve" usually goes out as "receive".
+- Rare names and IDs are harder. The model doesn't know how a surname or product code is spelled and may "fix" a correct one. Search the literal string first and treat a corrected spelling as a second attempt.
+- grep matches exactly what you type. Fuzzy pickers like fzf forgive skipped characters, not wrong ones: `confg` finds `config.yaml`, `cnofig` doesn't. With grep, the model has to build tolerance into the pattern, e.g. case-insensitive search or `M[uü]e?ller`.
+- The Drive API documents no spelling correction. Microsoft Graph has an opt-in speller that only changes the query when it returns zero results.
+- Search engines allow one or two edits depending on word length (one typo from 3 characters in Elasticsearch, 5 in Meilisearch), and can turn this off for numbers, which matters for IDs.
+- Embeddings are a poor fit for exact strings like error codes. They also never return zero results, so the agent gets plausible wrong chunks and no reason to retry.
 
-- **The model fixes common words for free.** It writes the query itself, so "recieve" usually leaves as "receive".
-- **Rare names and IDs are the danger.** The model can't know the right spelling of a surname or a product code, and it may "correct" a valid one. Search the literal string first, treat a correction as a second attempt, and say when one was applied.
-- **grep matches exactly what was typed.** Fuzzy file pickers such as fzf forgive skipped characters, not wrong ones: `confg` finds `config.yaml`, `cnofig` finds nothing. Tolerance has to come from the pattern the model writes: case-insensitive search, a regex such as `M[uü]e?ller`, or a distinctive stem.
-- **The Drive API documents no spelling correction.** Microsoft Graph has an opt-in speller that changes the query only when the original returns zero results, and reports what it changed. I think that is the right contract for an agent.
-- **Search engines allow at most two edits, scaled by word length.** One typo is allowed from 3 characters in Elasticsearch (`fuzziness: AUTO`), 4 in Typesense, and 5 in Meilisearch. Typesense and Meilisearch can switch it off for numbers, which IDs need.
-- **Embeddings are not a typo fix.** They are the wrong tool for an error code, where exact match matters. A dense retriever also never returns zero results, so the agent gets plausible wrong chunks and no signal to retry.
+If the misspelling is in the document, like an OCR error, rewriting the query won't help. The index needs normalization (so Müller and Mueller match) and "did you mean" suggestions from the corpus's own words. It also helps to describe the matching rules in the tool description, since the agent plans its queries from that text.
 
-When the misspelling is inside the document (an OCR error, a name typed wrong in a contract), rewriting the query can't help. Only the index side can: normalization, so that Müller and Mueller reduce to the same token, and "did you mean" suggestions built from the corpus's own vocabulary.
+## 5. Long contracts and regulations
 
-One cheap fix: describe the matching rules in the tool description. Agents plan their queries from that text.
+A single document usually fits in context now. A commercial contract is around 10,000 words, and the EU AI Act is roughly 50,000 to 90,000. Current Claude models have a 1M-token window at a flat price. With prompt caching, a question against a cached 100K-token document costs about USD 0.01 to 0.02 in input, compared with USD 0.20 to 0.40 uncached.
 
-## 5. Long contracts and regulations: store first, index later
+Accuracy is the harder part. Recall drops as context grows, and contracts have many near-identical clauses. So I'd focus on how the documents are stored:
 
-Size is no longer the problem for one document. A typical commercial contract is around 10,000 words, and the EU AI Act is somewhere between 50,000 and 90,000. Current Claude models have a 1M-token window at a flat price. With prompt caching, one question against a cached 100K-token document costs about USD 0.01 to 0.02 in input, against USD 0.20 to 0.40 uncached.
+1. Keep the original file unchanged, addressed by hash.
+2. Derive structured text with one node per legal unit (Article, Paragraph, Clause), each with a stable ID, heading path, and page span.
+3. Attach metadata: parties, governing law, version, access rules, and the dates each version is valid.
+4. Build any index from those layers, so it can be thrown away and rebuilt.
 
-Reliability is the limit. Anthropic's own docs say accuracy and recall degrade as the context grows. Legal text makes it worse: questions are paraphrases, and contracts are full of near-duplicate clauses.
+Fixed-size chunks do poorly here because shared boilerplate points the retriever to the wrong document; Anthropic's Contextual Retrieval, which adds document context to each chunk, cut retrieval failures from 5.7% to 1.9%. Validity dates matter too: in a 2026 tax-law study, retrieval conditioned on the query date found the applicable version 83 to 87% of the time, versus 0% for a current-version-only index. And every chunk or embedding is another copy of regulated data, with the same retention and deletion duties.
 
-So the answer is mostly a storage design:
+"Find every contract with a change-of-control clause" is a different kind of question. Top-k retrieval returns the most similar passages, not all matching ones. It's better to read each contract once at ingest, extract the fields into a table with clause references, and query it with SQL.
 
-1. **Keep the original immutable**, addressed by hash.
-2. **Derive structured text**: one node per legal unit (Article, Paragraph, Clause), each with a stable ID, heading path, and page span.
-3. **Attach metadata**: parties, governing law, version, access rules, and validity dates.
-4. **Treat every index as disposable**, rebuildable from the first two layers.
+## 6. When RAG is needed
 
-Each element answers a known failure:
-
-- **Structure.** Generic fixed-size chunking does badly on contracts, because shared boilerplate sends a retriever to the wrong document. Anthropic's Contextual Retrieval prepends a short document-specific context to each chunk and, combined with BM25 and reranking, cut retrieval failures from 5.7% to 1.9%.
-- **Validity dates.** One 2026 study on versioned tax law reports that a current-version-only RAG never retrieved the version that applied on the query date, against 83 to 87% when retrieval was conditioned on the date. Regulations need every version stored, and every query needs an "as of" date.
-- **Citations from a mechanism, not a prompt.** Claude's Citations feature guarantees valid pointers into the provided documents. If each clause is one block, citations are clause-level.
-- **Copies are liabilities.** Every chunk, embedding, and cache is another copy of regulated data, with the same access, retention, and deletion duties.
-
-One class of question needs a different store. "Find every contract with a change-of-control clause" is an aggregation, and top-k retrieval returns the most similar passages, not all of them. The better way is to read every contract once at ingest, extract the fields into a table with clause citations, and query it with SQL.
-
-## 6. When is RAG really necessary?
-
-"RAG is dead" was mostly about the 2023 recipe: fixed chunks, one vector search, top-k pasted into the prompt. Retrieval didn't die. It became one tool the agent calls.
+The "RAG is dead" debate was mostly about the 2023 setup: fixed chunks, one vector search, top-k pasted into the prompt. Retrieval is still used, but as one of the tools an agent calls.
 
 | Scenario | Default | RAG needed? |
 |---|---|---|
 | Local repo or folder of text files | Find, grep, read | No |
 | One contract or act, under about 200K tokens | Load whole, cache, cite | No |
 | A few hundred well-named text files | Agent with list, grep, read | Optional |
-| Google Drive or SharePoint | Vendor search with keywords and filters, then open | The vendor's index is the retrieval layer |
-| Thousands of documents, or paraphrased or multilingual questions | Hybrid index (BM25, dense, rerank) as a tool for the agent | Yes |
+| Google Drive or SharePoint | Vendor search with keywords and filters, then open | The vendor's index does this |
+| Thousands of documents, or paraphrased or multilingual questions | Hybrid index (BM25, dense, rerank) as an agent tool | Yes |
 | Sub-second answers or high query volume | Single-shot retrieval | Yes |
 | Scanned PDFs and other non-greppable sources | Ingestion pipeline first | Yes |
-| Regulations with amendments | Versioned store, date-conditioned retrieval | Yes |
+| Regulations with amendments | Versioned store, retrieval by date | Yes |
 | "Find all X", counts, comparisons | Extract to a table, query with SQL | Neither |
 
-Two reported results explain most of the table. In one 2026 benchmark, a filesystem agent matched BM25 on small corpora but used 39 times more tokens per answer, and BM25 pulled ahead at around 10 million corpus tokens. In an Oracle test with paraphrased queries, a grep-only agent scored 29.7% against 87.1% for an agent with vector search. Grep wins on freshness, exact terms, and small corpora. It loses on paraphrase and at scale.
+In one 2026 benchmark, a filesystem agent matched BM25 on small corpora but used 39 times more tokens, and BM25 pulled ahead past about 10 million corpus tokens. With paraphrased queries, a grep-only agent scored 29.7% against 87.1% with vector search (Oracle). And an index is no guarantee: a Stanford study found RAG-based legal research tools hallucinated on more than 17% of queries.
 
-An index is also no guarantee. A Stanford study found that commercial legal research tools built on RAG still hallucinated on more than 17% of queries.
+For the retrieval pipeline itself, see [my earlier post on RAG retrieval design]({% post_url 2026-07-19-DesigningRAGRetrievalSystems %}).
 
-If I do need retrieval, [my earlier post on RAG retrieval design]({% post_url 2026-07-19-DesigningRAGRetrievalSystems %}) covers the pipeline itself.
+## Takeaways
 
-## What I take away
+- Parsing, structure, stable IDs, validity dates, and citation anchors are needed whether you load whole documents, grep, or index. Once they exist, adding or removing an embedding index is a small change.
+- A grep miss over converted text is good evidence the text isn't there. Zero hits from Drive or SharePoint is weak evidence. A dense retriever never returns zero.
+- Search tools should describe how they match and suggest nearby terms on a miss, so the agent can try again.
 
-- **The retrieval choice is late and reversible. The document engineering is early and hard to undo.** Parsing, structure, stable IDs, validity dates, and citation anchors are needed whether I load whole documents, grep, or index. With those in place, adding or removing an embedding index is a small change.
-- **An empty result means different things.** A grep miss over converted text is strong evidence of absence. Zero hits from Drive or SharePoint is weak evidence. A dense retriever never returns zero at all.
-- **A search tool should say how it matches**, and return the nearest corpus terms on a miss, so "not found" becomes the agent's next query and not its final answer.
+## About the sources
 
-## How much to trust the numbers
-
-The research ran in a sandbox that could not open every source. These were read at the source: the Claude Code and Claude API docs, Anthropic's engineering posts, the Microsoft Graph, KQL, and Copilot Retrieval API docs, and the ripgrep, fzf, pandoc, Elasticsearch, Typesense, and Meilisearch docs.
-
-These were seen only through search summaries, so check them before quoting an exact figure: every Google Drive detail, the Cursor numbers, the SharePoint indexing limit, Cherny's statement, and all paper results (the 10M-token crossover, 29.7% vs 87.1%, the date-conditioned retrieval result, the Stanford hallucination rate). The cost figures are my arithmetic from Anthropic's price table. Limits and prices are as of December 2026 and change often.
-
-I also found no controlled comparison of long context, single-shot RAG, and agentic search on contracts or regulation with current models. The thresholds in the table are rules of thumb.
+The Anthropic, Microsoft, and search-engine docs were read at the source. The Google Drive details, Cursor numbers, SharePoint limit, Cherny's statement, and paper results were only seen through search summaries, so check them before quoting. Costs are my arithmetic from Anthropic's price table, as of December 2026. I found no controlled comparison of long context, RAG, and agentic search on contracts with current models, so the table's thresholds are rough.
 
 ## References
 
@@ -155,17 +121,11 @@ I also found no controlled comparison of long context, single-shot RAG, and agen
 - [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic
 - [Boris Cherny on dropping RAG in Claude Code](https://x.com/bcherny/status/2017824286489383315)
 - [Improving agent with semantic search](https://cursor.com/blog/semsearch), Cursor
-- [Drive API search query terms and operators](https://developers.google.com/workspace/drive/api/guides/ref-search-terms)
-- [Drive API files.export](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export)
-- [Microsoft Search API overview](https://learn.microsoft.com/en-us/graph/api/resources/search-api-overview)
-- [KQL syntax reference](https://learn.microsoft.com/en-us/sharepoint/dev/general-development/keyword-query-language-kql-syntax-reference)
-- [Microsoft Graph search speller](https://learn.microsoft.com/en-us/graph/search-concept-speller)
+- [Drive API search query terms](https://developers.google.com/workspace/drive/api/guides/ref-search-terms)
+- [Microsoft Search API overview](https://learn.microsoft.com/en-us/graph/api/resources/search-api-overview) and [KQL syntax reference](https://learn.microsoft.com/en-us/sharepoint/dev/general-development/keyword-query-language-kql-syntax-reference)
 - [Copilot Retrieval API overview](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/api/ai-services/retrieval/overview)
-- [pandoc manual](https://pandoc.org/MANUAL.html) (`--track-changes`)
 - [Claude PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support), [citations](https://platform.claude.com/docs/en/build-with-claude/citations), and [pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-- [Typesense search parameters](https://typesense.org/docs/latest/api/search.html) and [Meilisearch typo tolerance](https://www.meilisearch.com/docs/capabilities/full_text_search/relevancy/typo_tolerance_settings)
 - [Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), Anthropic
-- [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents), Anthropic
 - [Date-conditioned retrieval on versioned tax law](https://proceedings.mlr.press/v356/cymbler26a.html), PMLR v356
 - [Filesystem agent vs BM25 at scale](https://arxiv.org/abs/2607.26497), arXiv 2607.26497
 - [Comparing file systems and databases for agent memory](https://blogs.oracle.com/developers/comparing-file-systems-and-databases-for-effective-ai-agent-memory-management), Oracle
