@@ -121,3 +121,17 @@ note is not "low quality".
 - **Checks:** `just check-posts` validates front matter (CI runs it before the build);
   `just check-writings` asserts on the built pages with fixture posts; `just check-landing` covers
   the desktop; `just check-browser` drives the Explorer and Welcome window in Chromium.
+
+## German speaking summaries
+
+When Huijo gives you a Deutsch Trainer summary to record, update
+`_data/german_speaking.yml`. Replace the initial empty list with the first
+session. Keep sessions chronological, dates quoted, and one review per item
+per session. Reuse exact item names and check for duplicate submissions.
+Keep only the short topic, learning notes and anonymized corrections. This
+unlisted page is public. Omit personal details and transcripts.
+
+Use the reported first attempt (taught, independent, prompted, recognized,
+missed). Never infer independent use from a correction. The page computes
+review dates and progress. Leave vocabulary notebook done flags alone.
+Run `just check-german` after updates.

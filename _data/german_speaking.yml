@@ -1,0 +1,10 @@
+# Append sessions in chronological order. Keep dates quoted and item names stable.
+# - date: "YYYY-MM-DD"
+#   topic: "Short topic"
+#   reviews:
+#     - item: "German form"
+#       kind: "expression"
+#       note: "Meaning or usage"
+#       result: taught
+#       mistake: "Optional anonymized error → correction"
+[]
