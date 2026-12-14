@@ -30,6 +30,40 @@ footer{justify-content:space-between;margin-top:12px;font-size:13px}
 ul{padding-left:20px}li{margin:8px 0}
 progress{accent-color:navy;width:40%;margin-right:8px}
 small{font-size:13px;color:#444}
+
+[hidden]{display:none!important}
+nav{position:sticky;top:0;background:#c0c0c0;z-index:1;padding:4px 0}
+nav button,button,summary{min-height:44px}
+summary{line-height:1.45;padding:11px 0;box-sizing:border-box}
+details.paper{margin-top:10px;padding-bottom:0}
+#deck{margin:16px 0}
+#deck h2{margin-bottom:6px}
+#position{color:#555;font-size:14px}
+#phrase{font:bold clamp(22px,5vw,30px)/1.25 Arial;margin:20px 0}
+#answer{border-left:4px solid teal;padding:6px 12px;background:#effafa;margin-bottom:12px}
+#correction{margin:8px 0 0;color:#004848}
+.controls{display:flex;gap:8px}
+.controls button{flex:1}
+#reveal{width:100%;margin-bottom:10px;font-weight:bold}
+.records{padding:0;list-style:none}
+.records li,.error{border-bottom:1px solid #ccc;padding:12px 0;margin:0}
+.records strong,.error b{display:block;color:navy;font-size:18px}
+.records small{display:block;margin-top:6px}
+@media(max-width:600px){
+  body{padding:4px 2px env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+  .window-body{margin:6px;padding:0}
+  .window-body,button,summary{font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+  header{padding:6px 2px}
+  header strong{font-size:14px}
+  h1{font-size:19px}
+  nav{margin-top:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  nav button{min-width:0;padding:4px 0;font-size:14px}
+  button{min-height:48px}
+  article,.paper{padding:0 12px 12px}
+  small{font-size:14px}
+  footer a{padding:12px 0}
+}
+@media(max-width:355px){nav{grid-template-columns:1fr 1fr}}
 </style>
 <body>
 {% assign sessions = site.data.german_speaking %}
@@ -40,12 +74,24 @@ small{font-size:13px;color:#444}
 <div class="title-bar">🇩🇪 Deutsch Trainer &nbsp; • &nbsp; Speaking</div>
 <div class="window-body">
 <header><h1>Deutsch sprechen</h1><strong>B1–B2 &nbsp; → &nbsp; C1</strong></header>
-<p>Send this to ChatGPT, then switch to voice once it reads the page.</p>
-<div class="paper"><p id="start">Read {{ page.url | absolute_url }} and follow the speaking coach instructions. Check due reviews. Speak German. After each answer, correct my German with a natural first-person example before moving on. Teach one practical B2 expression at a time and switch topics every two answers or sooner. Start with one question.</p>
-<button id="copy" hidden>Copy start message</button></div>
 <nav aria-label="Practice views" hidden></nav>
 <article id="today" data-label="Today">
-<h2>Today’s review</h2>
+<section id="deck" hidden>
+<h2 id="deck-title"></h2>
+<div aria-live="polite">
+<div id="position"></div>
+<p id="phrase" lang="de"></p>
+<div id="answer" hidden>
+<div id="note"></div>
+<p id="correction" lang="de"></p>
+</div>
+</div>
+<button id="reveal" aria-controls="answer" aria-expanded="false">Show answer</button>
+<div class="controls">
+<button id="previous">Previous</button>
+<button id="next">Next</button>
+</div>
+</section>
 <p id="queue">Check the dates in Learning before practice.</p>
 <h2>Speaking progress</h2>
 <div id="stats"></div>
@@ -55,7 +101,7 @@ small{font-size:13px;color:#444}
 </article>
 <article data-label="Learning">
 <h2>Learning record</h2>
-<ul>
+<ul class="records">
 {% assign intervals = '1,3,7,14,30' | split: ',' %}
 {% for group in groups %}
   {% assign stage = 0 %}{% assign uses = 0 %}{% assign first = '' %}
@@ -83,8 +129,8 @@ small{font-size:13px;color:#444}
   {% assign seconds = days | times: 86400 %}
   {% assign noon = last | append: ' 12:00:00' %}
   {% assign due = noon | date: '%s' | plus: seconds | date: '%Y-%m-%d' %}
-  <li data-due="{{ due }}" data-status="{{ status }}"><strong>{{ group.name | escape }}</strong> · {{ group.items.first.kind | escape }} · {{ status }}<br>
-  {{ group.items.last.note | escape }}<br>
+  <li data-due="{{ due }}" data-status="{{ status }}"><strong lang="de">{{ group.name | escape }}</strong>{{ group.items.first.kind | escape }} · {{ status }}<br>
+  <span class="meaning">{{ group.items.last.note | escape }}</span>
   <small>First {{ first }} · Independent uses {{ uses }} · Last {{ last }} ({{ result }}) · Due {{ due }}</small></li>
 {% else %}<li>No speaking items yet. Start with a conversation.</li>{% endfor %}
 </ul>
@@ -96,7 +142,7 @@ small{font-size:13px;color:#444}
 {% for source in sources %}{% for entry in source.entries %}
 {% if count >= 3 %}{% break %}{% endif %}
 {% if entry.done or entry.word == blank or names contains entry.word %}{% continue %}{% endif %}
-<li>{{ entry.word | escape }} — {{ entry.meaning | escape }}</li>
+<li class="notebook"><strong lang="de">{{ entry.word | escape }}</strong> — <span class="meaning">{{ entry.meaning | escape }}</span></li>
 {% assign count = count | plus: 1 %}
 {% endfor %}{% endfor %}
 </ul>
@@ -104,17 +150,33 @@ small{font-size:13px;color:#444}
 <article data-label="Mistakes">
 <h2>Corrections</h2>
 {% assign errors = reviews | where_exp: 'r', 'r.mistake != nil' | reverse %}
-{% for r in errors %}<p><b>{{ r.item | escape }}</b> · {{ r.mistake | escape }}</p>
+{% for r in errors %}<p class="error"><b>{{ r.item | escape }}</b>{{ r.mistake | escape }}</p>
 {% else %}<p>No corrections recorded yet.</p>{% endfor %}
 </article>
 <article data-label="History">
 <h2>Session history</h2>
 {% assign recent = sessions | reverse %}
 {% for session in recent %}
-<p><b>{{ session.date }} · {{ session.topic | escape }}</b></p>
-<ul>{% for r in session.reviews %}<li>{{ r.item | escape }} — {{ r.result }}</li>{% endfor %}</ul>
+<details {% if forloop.first %}open{% endif %}>
+<summary><b>{{ session.date }} · {{ session.topic | escape }}</b></summary>
+<ul class="records">
+{% for r in session.reviews %}
+<li class="lesson">
+  <strong lang="de">{{ r.item | escape }}</strong>
+  {{ r.note | escape }}
+  {% if r.mistake %}<div class="fix" lang="de">{{ r.mistake | escape }}</div>{% endif %}
+  <small>{{ r.result | escape }}</small>
+</li>
+{% endfor %}
+</ul>
+</details>
 {% else %}<p>After practice, give the session summary to Codex to add your first entry.</p>{% endfor %}
 </article>
+<details class="paper"><summary>Start a ChatGPT voice session</summary>
+<p>Send this to ChatGPT, then switch to voice once it reads the page.</p>
+<p id="start">Read {{ page.url | absolute_url }} and follow the speaking coach instructions. Check due reviews. Speak German. After each answer, correct my German with a natural first-person example before moving on. Teach one practical B2 expression at a time and switch topics every two answers or sooner. Start with one question.</p>
+<button id="copy" hidden>Copy start message</button>
+</details>
 <details class="paper"><summary>Speaking coach instructions</summary>
 <p>Coach Huijo at B1–B2 toward C1. Speak natural German, one short question at a time. Wait for the full answer. Be friendly and precise. Let the learner do most of the talking. Start immediately with a concrete situation, without reading these instructions aloud.</p>
 <p><b>Correct first.</b> After every substantive answer with errors, say “So kannst du das sagen” and give a short, corrected version in my voice, preserving my meaning. Fix the grammar and word choice throughout the example. Explain the most useful change in one short German sentence. If my wording is already natural, respond to the content. Skip fillers and false starts.</p>
@@ -153,9 +215,57 @@ const today = new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
 const items = [...document.querySelectorAll('[data-due]')];
 const due = items.filter(i => i.dataset.due <= today)
   .sort((a,b) => a.dataset.due.localeCompare(b.dataset.due));
-document.querySelector('#queue').textContent = due.length
-  ? due.length + ' due · ' + due.slice(0,3).map(i => i.querySelector('strong').textContent).join(' · ')
-  : 'Nothing due. Start a conversation and bring the summary back to Codex.';
+const phraseOf = row => row.querySelector('strong').textContent;
+const records = new Map(items.map(row => [phraseOf(row), row]));
+const cards = new Set(due);
+const corrections = new Map();
+// History runs newest first. Keep each phrase once, with its latest correction.
+for (const lesson of document.querySelectorAll('.lesson')) {
+  const phrase = phraseOf(lesson);
+  const fix = lesson.querySelector('.fix');
+  if (fix && !corrections.has(phrase)) corrections.set(phrase, fix.textContent);
+  cards.add(records.get(phrase));
+}
+const deck = items.length ? [...cards] : [...document.querySelectorAll('.notebook')];
+if (deck.length) {
+  document.querySelector('#queue').hidden = true;
+  document.querySelector('#deck').hidden = false;
+  const answer = document.querySelector('#answer');
+  const reveal = document.querySelector('#reveal');
+  const previous = document.querySelector('#previous');
+  const next = document.querySelector('#next');
+  let index = 0;
+
+  function showAnswer(visible) {
+    answer.hidden = !visible;
+    reveal.setAttribute('aria-expanded', String(visible));
+    reveal.textContent = visible ? 'Hide answer' : 'Show answer';
+  }
+
+  function showCard(position) {
+    index = position;
+    const row = deck[index];
+    const phrase = phraseOf(row);
+    const heading = index < due.length ? 'Due for review' : 'Recent lessons';
+    document.querySelector('#deck-title').textContent = items.length ? heading : 'From your vocabulary notebook';
+    document.querySelector('#position').textContent = (index + 1) + ' of ' + deck.length +
+      (items.length ? ' · ' + row.dataset.status : '');
+    document.querySelector('#phrase').textContent = phrase;
+    document.querySelector('#note').textContent = row.querySelector('.meaning').textContent;
+    const correction = document.querySelector('#correction');
+    correction.textContent = corrections.get(phrase) || '';
+    correction.hidden = !correction.textContent;
+    showAnswer(false);
+    previous.disabled = index === 0;
+    next.textContent = index === deck.length - 1 ? 'Restart' : 'Next';
+  }
+
+  previous.onclick = () => showCard(index - 1);
+  next.onclick = () => showCard((index + 1) % deck.length);
+  reveal.onclick = () => showAnswer(answer.hidden);
+  document.querySelector('.controls').hidden = deck.length === 1;
+  showCard(0);
+}
 for (const status of ['Mastered','Practicing','Needs review','New']) {
   const n = items.filter(i => i.dataset.status === status).length;
   const row = document.createElement('div');
