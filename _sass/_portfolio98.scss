@@ -5,8 +5,7 @@
   h2, h3 { border: 0; color: inherit; margin: 0; }
   .window98-body { gap: 3px; }
 
-  .pf98-win .status-bar a { color: #000080; text-decoration: underline; }
-  .pf98-win .status-bar-field:last-child { flex: 0 0 auto; }
+  .pf98-win .status-bar-field:first-child { flex: 0 0 auto; padding-right: 10px; }
 }
 
 /* The demo wrapper is only there for aria-hidden; the screen inside fills the window. */
@@ -15,7 +14,8 @@
 .pf98-screen {
   position: relative;
   flex: 1;
-  min-height: 90px;
+  zoom: var(--pf98-zoom, 1); /* set per window by _layouts/portfolio.html */
+  min-height: 60px;
   overflow: hidden;
   box-shadow: var(--w98-bevel-field);
   background: #fff;
@@ -76,34 +76,75 @@
   .fl-l2 { color: #606060; }
 }
 
-.pf98-cap {
+/* The page's one line, on the desktop above the lead window. Its left edge matches where
+   desk98.js puts undocked windows. */
+.desk98 .pf98-line {
+  margin: 4px 4px 14px;
+  color: var(--w98-highlight);
+  font: bold clamp(17px, 1.65vw, 28px)/1.15 var(--w98-font-ui);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  -webkit-font-smoothing: antialiased;
+}
+.desk98--live .pf98-line { position: absolute; left: 408px; right: 10px; top: 10px; margin: 0; }
+
+/* Name, what it does, and the way in */
+.pf98-about {
   flex: none;
-  margin: 0;
-  padding: 3px 4px 1px;
-  font: 11px/1.35 Arial, sans-serif;
-  color: #222;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 5px 4px 4px;
+  color: var(--w98-text);
+
+  h2 { font: bold 15px/1.2 var(--w98-font-ui); }
+  p { grid-column: 1; margin: 0; font: 13px/1.35 var(--w98-font-ui); }
+  .pf98-links { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; }
+  .btn98 { min-height: 26px; }
+}
+.pf98-win--large .pf98-about {
+  padding: 8px 6px 6px;
+  h2 { font-size: 22px; }
+  p { font-size: 15px; }
 }
 
-.pf98-papers {
+/* Short laptops: the lower demos need the row more than their tags do */
+@media (max-height: 800px) {
+  .desk98--live .pf98-win:not(.pf98-win--large) .status-bar { display: none; }
+}
+
+/* Projects window: every project, one click from its demo */
+.portfolio98 .pf98-list {
   flex: 1;
   overflow: auto;
-  background: #fff;
+  padding: 4px;
+  background: var(--w98-field);
   box-shadow: var(--w98-bevel-field);
-  padding: 6px 8px;
-  font: 11px/1.4 Arial, sans-serif;
+  font: 13px/1.35 var(--w98-font-ui);
 
-  > div { display: grid; grid-template-columns: 26px 1fr; gap: 0 6px; margin-bottom: 8px; }
-  .glyph98 { font-size: 20px; grid-row: span 2; }
+  h2 { margin: 8px 6px 2px; font: bold 13px/1.4 var(--w98-font-ui); }
+  h2:first-child { margin-top: 2px; }
+  button, p { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; margin: 0; padding: 3px 6px; color: var(--w98-text); font: inherit; text-align: left; }
+  button { min-width: 0; min-height: 25px; height: auto; background: none; box-shadow: none; border-radius: 0; text-shadow: none; transition: none; cursor: pointer; }
+  button:hover, button:focus-visible { background: var(--w98-select-bg); color: var(--w98-select-text); outline: none; }
+  p { align-items: flex-start; }
+  small { font-size: 12px; }
   a { color: #0000ee; text-decoration: underline; }
-  i { color: #666; }
+  .glyph98 { flex: none; width: 18px; font-size: 15px; text-align: center; }
 }
+/* Last in the dock, so it gets the height that is left */
+.portfolio98 .desk98-props .window98-body { overflow: auto; }
 
 /* Narrow screens: desk98.js leaves the windows stacked, so give each demo a fixed height. */
-.portfolio98:not(.desk98--live) .pf98-win { height: 360px; }
+.portfolio98:not(.desk98--live) {
+  .pf98-win { height: 380px; }
+  .pf98-win--large { height: 440px; }
+  .pf98-about { grid-template-columns: minmax(0, 1fr); }
+  .pf98-about .pf98-links { grid-column: 1; grid-row: auto; flex-direction: row; margin-top: 6px; }
+  .pf98-about .btn98 { flex: 1; min-height: 44px; }
+  .pf98-list button { min-height: 44px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .portfolio98 * { animation: none !important; transition: none !important; }

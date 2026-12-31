@@ -1,90 +1,85 @@
 {%- comment -%}
-  skills demo — one /long-haul run, told plainly: a measurable goal, then rounds of
-  try → test → keep or drop against the best so far, until the goal is met. The rounds
-  follow long-haul's PROGRESS.log example (48 → 46ms, the hoist that broke test_rounding,
-  a stall that forces a fresh attempt from the base, then 39ms ≤ the 40ms goal).
+  skills + nightshift demo: one night. You agree a spec and a check, nightshift builds in a
+  sandbox until the check passes, pr-review reads the PR in a fresh session, and pr-classify's
+  gate (a script) picks one of its two classes: auto-merge or review required. The two nights
+  alternate. Source: docs/night-shift/README.md in the skills repo.
 {%- endcomment -%}
-<div class="pf98-screen pf98-skills" data-demo="skills">
-  <div class="sk">
-    <div class="sk-goal">🎯 <b>/long-haul</b> make price.py faster: <b>48 → ≤40 ms</b></div>
-    <div class="sk-loop"><span>💡 try</span><i>→</i><span>🧪 test</span><i>→</i><span>✅ keep if faster</span><i>↺ repeat</i></div>
-    <ol class="sk-log"></ol>
-    <div class="sk-best">best <span class="sk-track"><i class="sk-fill"></i><i class="sk-mark" title="goal 40 ms"></i></span><b class="sk-ms">48 ms</b></div>
+<div class="pf98-screen pf98-flow pf98-skills" data-demo="skills">
+  <div class="sk-sky"><i class="sk-stars"></i><i class="sk-moon"></i><i class="sk-sun"></i><b class="sk-clock">22:00</b></div>
+  <div class="fl-row" style="--n:4">
+    <div class="fl-n"><b>📝</b><span>your spec</span></div>
+    <div class="fl-n"><b>🛠️</b><span>nightshift</span></div>
+    <div class="fl-n"><b>🔍</b><span>pr-review</span></div>
+    <div class="fl-n"><b>⚖️</b><span>pr-classify</span></div>
+    <i class="fl-pk"></i>
   </div>
+  <div class="fl-msg"><div class="fl-l1"></div><div class="fl-l2"></div></div>
 </div>
 <style>
-  .pf98-skills { background: #fff; container-type: size; }
-  .pf98-skills .sk { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3cqh; padding: 4px 5px; color: #000; font: clamp(9.5px, min(3.2cqw, 8cqh), 13px)/1.3 Arial, sans-serif; }
-  .pf98-skills .sk-goal { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pf98-skills .sk-loop { display: flex; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; }
-  .pf98-skills .sk-loop span { flex: none; padding: 0 3px; background: #e8e8e8; box-shadow: var(--w98-bevel-raised); }
-  .pf98-skills .sk-loop span.on { background: #000080; color: #fff; }
-  .pf98-skills .sk-loop i { flex: none; font-style: normal; color: #808080; }
-  .pf98-skills .sk-log { flex: 1; min-height: 0; margin: 0; padding: 1px 3px; list-style: none; overflow: hidden; box-shadow: var(--w98-bevel-field); font-family: "Lucida Console", Monaco, monospace; font-size: .95em; }
-  .pf98-skills .sk-log li { display: flex; gap: 6px; white-space: nowrap; }
-  .pf98-skills .sk-log li span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .pf98-skills .sk-log .kept { color: #007000; }
-  .pf98-skills .sk-log .drop { color: #a00000; }
-  .pf98-skills .sk-log .wip { color: #808080; }
-  .pf98-skills .sk-best { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .pf98-skills .sk-track { position: relative; flex: 1; height: 8px; background: #fff; box-shadow: var(--w98-bevel-field); }
-  .pf98-skills .sk-fill { position: absolute; left: 2px; top: 2px; bottom: 2px; width: 96%; background: #000080; transition: width .5s ease-out; }
-  .pf98-skills .sk-fill.met { background: #008000; }
-  .pf98-skills .sk-mark { position: absolute; left: 80%; top: -3px; bottom: -3px; width: 2px; background: #c00000; }
-  .pf98-skills .sk-ms { min-width: 4.5em; }
+  .pf98-skills { --ic: clamp(22px, 22cqh, 40px); justify-content: flex-end; gap: 8px; padding: 0 0 4px; background: #0b1033; color: #fff; }
+  .pf98-skills .sk-sky { position: absolute; inset: 0; background: linear-gradient(#0b1033 30%, #26306e); }
+  .pf98-skills .sk-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#3f6fb5, #f3b27a 75%); opacity: 0; transition: opacity 1.4s; }
+  .pf98-skills.is-dawn .sk-sky::after { opacity: 1; }
+  .pf98-skills .sk-stars { position: absolute; left: 0; top: 0; width: 1px; height: 1px; color: #fff;
+    box-shadow: 22px 12px, 58px 30px, 91px 9px, 124px 24px, 150px 6px, 187px 33px, 214px 14px, 249px 27px, 281px 8px, 306px 22px, 331px 12px, 362px 30px, 398px 10px, 431px 25px, 467px 14px; }
+  .pf98-skills .sk-moon, .pf98-skills .sk-sun { position: absolute; z-index: 1; width: 16px; height: 16px; margin: 0 0 0 -8px; border-radius: 50%; }
+  .pf98-skills .sk-moon { left: 6%; top: 34%; box-shadow: inset -5px -2px 0 1px #f4efcf; }
+  .pf98-skills .sk-sun { left: 88%; top: 46%; background: #ffe58a; opacity: 0; transition: top 1.4s cubic-bezier(.2, .8, .2, 1), opacity .5s; }
+  .pf98-skills.is-dawn .sk-sun { top: 9%; opacity: 1; }
+  .pf98-skills .sk-clock { position: absolute; z-index: 2; left: 8px; top: 5px; padding: 0 4px; background: #000; font: 11px/1.4 "Lucida Console", Monaco, monospace; }
+  .pf98-skills .fl-row, .pf98-skills .fl-msg { z-index: 2; position: relative; }
+  .pf98-skills .fl-n span { padding: 0 3px; background: #000; }
+  .pf98-skills .fl-n.busy b { background: #ffffc0; outline: 2px solid #fff; animation: pf98-skills-work .3s steps(2) infinite; }
+  @keyframes pf98-skills-work { to { transform: translateY(-2px); } }
+  .pf98-skills .fl-pk { z-index: 2; width: 9px; height: 12px; background: #fff; box-shadow: 0 0 0 1px #000, inset 0 3px #000080; transition: left .8s cubic-bezier(.3, 0, .2, 1); }
+  .pf98-skills .fl-msg { margin: 0 4px; padding: 2px 4px; background: #000; }
+  .pf98-skills .fl-l2 { color: #c4c4c4; }
+  .pf98-skills .fl-l1.good { color: #7dff7d; }
+  .pf98-skills .fl-l1.bad { color: #ffb3a8; }
+  .pf98-skills .fl-l1.wait { color: #ffe58a; }
 </style>
 <script>
   (window.pf98Demos = window.pf98Demos || {})["skills"] = function (el, kit) {
-    // ms: the attempt's p95, or null when the tests went red.
-    var R = [
-      { idea: "#1 memoize lookup", ms: 46 },
-      { idea: "#2 hoist loop", ms: null },
-      { idea: "#3 inline helper", ms: 46 },
-      { idea: "#4 fresh start: vectorize", ms: 41 },
-      { idea: "#5 pre-size arrays", ms: 39 }
+    var ns = kit.$$(".fl-n"), pk = kit.$(".fl-pk"), l1 = kit.$(".fl-l1"), l2 = kit.$(".fl-l2");
+    var clock = kit.$(".sk-clock"), moon = kit.$(".sk-moon");
+    // [ms, station, station look, line, why, line look]
+    var NIGHT = [
+      [0, 0, "on", "You agree a spec and a check", "the check must fail before the build"],
+      [2000, 1, "busy", "An agent builds in a sandbox", "nobody answers questions at night"],
+      [3700, 1, "no", "Check failed, so it goes again", "saying “done” doesn't count", "bad"],
+      [5000, 1, "ok", "Check passed, PR opened", "run on a fresh clone", "good"],
+      [6700, 2, "busy", "A fresh session reviews the PR", "it never saw the build"],
+      [8700, 3, "busy", "A script decides, not a model", "it can lower the verdict, never raise it"]
     ];
-    var steps = kit.$$(".sk-loop span"), log = kit.$(".sk-log");
-    var fill = kit.$(".sk-fill"), msEl = kit.$(".sk-ms"), best;
+    var ENDS = [
+      [10500, 3, "ok", "Auto-merge", "every claim was proven", "good"],
+      [10500, 3, "on", "Review required", "a protected path changed: your call", "wait"]
+    ];
+    var DAWN = 10500, CYCLE = 14500, night = 0;
 
-    function step(i) { steps.forEach(function (s, k) { s.className = k === i ? "on" : ""; }); }
-    function setBest(ms) {
-      best = ms; fill.style.width = (ms / 50 * 100) + "%";
-      fill.className = "sk-fill" + (ms <= 40 ? " met" : "");
-      msEl.textContent = ms + " ms" + (ms <= 40 ? " ✓" : "");
+    function show(s) {
+      ns.forEach(function (n, k) { n.className = "fl-n" + (k === s[1] ? " " + s[2] : ""); });
+      pk.style.left = (s[1] + 0.5) / ns.length * 100 + "%";
+      l1.textContent = s[3]; l2.textContent = s[4]; l1.className = "fl-l1 " + (s[5] || "");
     }
-    function row(r) {
-      var li = document.createElement("li");
-      li.innerHTML = "<span></span><span class='wip'>testing…</span>";
-      li.firstChild.textContent = r.idea;
-      log.appendChild(li);
-      return li.lastChild;
-    }
-    function judge(r, out) {
-      if (r.ms == null) { out.className = "drop"; out.textContent = "tests failed · dropped"; }
-      else if (r.ms < best) { out.className = "kept"; out.textContent = r.ms + " ms · kept"; setBest(r.ms); }
-      else { out.className = "drop"; out.textContent = r.ms + " ms · no gain · dropped"; }
+    function time(f) { // f: 0 at 22:00, 1 at 07:00
+      var m = Math.round((22 * 60 + f * 540) / 10) * 10 % 1440;
+      clock.textContent = ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2);
     }
 
-    if (kit.still) {
-      setBest(48);
-      R.forEach(function (r) { judge(r, row(r)); });
-      step(2);
-      return;
-    }
-    kit.every(R.length * 1800 + 2600, function () {
-      log.innerHTML = ""; step(-1); setBest(48);
-      R.forEach(function (r, k) {
-        var t = 600 + k * 1800, out;
-        kit.later(t, function () { step(0); out = row(r); });
-        kit.later(t + 600, function () { step(1); });
-        kit.later(t + 1200, function () { step(2); judge(r, out); });
-      });
-      kit.later(600 + R.length * 1800, function () {
-        step(-1);
-        var li = document.createElement("li");
-        li.innerHTML = "<span class='kept'>🎯 goal met → summary + PR opened</span>";
-        log.appendChild(li);
-      });
+    // The document sits on the station's upper edge, so the icon stays readable
+    pk.style.top = "0";
+    if (kit.still) { show(ENDS[0]); time(1); el.classList.add("is-dawn"); moon.style.opacity = 0; return; }
+    kit.every(CYCLE, function () {
+      el.classList.remove("is-dawn");
+      moon.animate([
+        { left: "14%", top: "30%", opacity: 0 }, { opacity: 1, offset: .06 },
+        { left: "50%", top: "5%", opacity: 1, offset: .5 },
+        { opacity: 1, offset: .92 }, { left: "92%", top: "32%", opacity: 0 }
+      ], { duration: DAWN + 400, fill: "forwards" });
+      for (var i = 0; i <= 54; i++) (function (f) { kit.later(f * DAWN, function () { time(f); }); })(i / 54);
+      NIGHT.concat([ENDS[night++ % 2]]).forEach(function (s) { kit.later(s[0], function () { show(s); }); });
+      kit.later(DAWN, function () { el.classList.add("is-dawn"); });
     });
   };
 </script>

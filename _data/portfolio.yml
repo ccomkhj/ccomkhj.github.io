@@ -1,18 +1,10 @@
-# /portfolio/ — one window per project (_layouts/portfolio.html). Agent Systems and
-# Applied ML & Data each get a live demo, _includes/portfolio/<id>.html; Publications are
-# listed in a window docked under the Properties dialog. section: agents | applied | papers.
+# /portfolio/ — one window per project (_layouts/portfolio.html), each with a live demo,
+# _includes/portfolio/<id>.html. Order matters: the first project leads in the large window,
+# the next two run below it, the rest open from the Projects window (which also lists the
+# papers). section: agents | applied | papers; keep each section's entries together.
+# more_url/more_link: an optional second button.
 
 projects:
-  - id: skills
-    section: agents
-    name: Agent Workflows & Skills
-    glyph: "🔁"
-    status: Maintained
-    url: "https://github.com/ccomkhj/skills"
-    link: Explore the skill collection
-    summary: Versioned agent workflows for long-horizon execution, multi-model review, measured optimization, and agent-tool hygiene.
-    tags: [Agent Harnesses, Multi-Agent, Claude + Codex]
-
   - id: product-demo
     section: agents
     name: Product Demo
@@ -22,6 +14,28 @@ projects:
     link: Watch the sample demo
     summary: Claude Code plugin that turns a sentence about what you shipped into a narrated, subtitled demo video.
     tags: [Claude Code Plugin, Browser Agent, Video]
+
+  - id: skills
+    section: agents
+    name: Agent Skills + nightshift
+    glyph: "🌙"
+    status: Maintained
+    url: "https://github.com/ccomkhj/nightshift"
+    link: nightshift
+    more_url: "https://github.com/ccomkhj/skills"
+    more_link: Agent skills
+    summary: "Hand over a spec at night. nightshift builds it, pr-review checks it in a fresh session, and pr-classify decides if it can merge."
+    tags: [Overnight Agents, Automated PR Review, Merge Gate]
+
+  - id: jocal
+    section: agents
+    name: jocal
+    glyph: "🔒"
+    status: Alpha · v0.1
+    url: "https://github.com/ccomkhj/jocal"
+    link: View on GitHub
+    summary: Run a local LLM on your Mac with one command. Ask about private data without showing it to a cloud agent.
+    tags: [Local LLM, Privacy, Coding Agents]
 
   - id: agentune
     section: agents
@@ -42,16 +56,6 @@ projects:
     link: View on GitHub
     summary: "Claude Code plugin that screens an index for multi-year wrecks and asks: temporary impairment or permanent break?"
     tags: [Multi-Agent, Adversarial Review, Investing]
-
-  - id: jocal
-    section: agents
-    name: jocal
-    glyph: "🔒"
-    status: Alpha · v0.1
-    url: "https://github.com/ccomkhj/jocal"
-    link: View on GitHub
-    summary: Run the Pi coding agent (and Claude Code) on a local LLM on Apple Silicon, with one command.
-    tags: [Local LLM, Coding Agents, Privacy]
 
   - id: drone
     section: applied

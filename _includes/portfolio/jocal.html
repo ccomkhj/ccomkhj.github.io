@@ -1,59 +1,78 @@
 {%- comment -%}
-  jocal, as a picture of what it does: one command starts a local model server (oMLX) on the
-  Mac, the coding agent (Pi, or Claude Code) talks only to it over loopback, nothing goes
-  to a cloud API, and when the session exits the last lease stops the server.
+  jocal, on the job its README recommends it for: asking about data the cloud agent shouldn't
+  see. `! jocal ask --copy` runs inside Claude Code; the local model reads the file, the answer
+  goes to the clipboard, and Claude's side shows only the command and one status line.
 {%- endcomment -%}
-<div class="pf98-screen pf98-flow pf98-jocal" data-demo="jocal">
-  <div class="jo-cmd"><span class="jo-ps">$</span> <span class="jo-typed"></span></div>
-  <div class="jo-stage">
-    <div class="jo-mac">
-      <div class="jo-tag">💻 your Mac</div>
-      <div class="fl-row" style="--n:2">
-        <div class="fl-n"><b>🤖</b><span>coding agent</span></div>
-        <div class="fl-n jo-llm off"><b>🧠</b><span class="jo-st">local LLM · off</span></div>
-        <i class="fl-pk"></i>
-      </div>
+<div class="pf98-screen pf98-jocal" data-demo="jocal">
+  <div class="jo-mac">
+    <div class="jo-hd">Your Mac</div>
+    <div class="jo-file">
+      <div class="jo-name">customers.csv</div>
+      <ol><li><span>Ada K.</span><span>paid</span></li><li data-due><span>Ben O.</span><span>overdue</span></li><li><span>Chloe M.</span><span>paid</span></li><li data-due><span>Dev R.</span><span>overdue</span></li></ol>
+      <i class="jo-scan"></i>
     </div>
-    <div class="jo-cut" title="no route out: prompts never leave the Mac">✕</div>
-    <div class="fl-n off jo-cloud"><b>☁️</b><span>cloud API</span></div>
+    <div class="jo-row"><b class="jo-llm">🧠</b><span class="jo-st"></span></div>
+    <div class="jo-clip"><b>📋</b><span></span></div>
   </div>
-  <div class="fl-msg"><div class="fl-l1"></div><div class="fl-l2">0 bytes sent to the cloud</div></div>
+  <div class="jo-cloud">
+    <div class="jo-hd">What Claude sees</div>
+    <div class="jo-cmd"></div>
+    <div class="jo-out"></div>
+    <div class="jo-zero">0 customer rows</div>
+  </div>
 </div>
 <style>
-  .pf98-jocal .jo-cmd { align-self: center; padding: 1px 6px; background: #000; color: #fff; font: clamp(9.5px, 3.4cqw, 13px)/1.4 "Lucida Console", Monaco, monospace; white-space: nowrap; }
-  .pf98-jocal .jo-ps { color: #55ff55; }
-  .pf98-jocal .jo-stage { display: flex; align-items: center; gap: 4px; }
-  .pf98-jocal .jo-mac { position: relative; flex: 1; min-width: 0; padding: 9px 2px 3px; border: 1px dashed #000080; }
-  .pf98-jocal .jo-tag { position: absolute; top: -.7em; left: 6px; padding: 0 3px; background: #fff; color: #000080; font-weight: bold; white-space: nowrap; }
-  .pf98-jocal .jo-cut { flex: none; color: #c00000; font: bold 14px/1 Arial, sans-serif; }
-  .pf98-jocal .jo-cloud { flex: none; width: 22%; }
-  .pf98-jocal .jo-mac .fl-pk { background: #008080; }
+  .pf98-jocal { display: flex; font: 10px/1.35 Arial, sans-serif; color: #000; }
+  .pf98-jocal .jo-mac { flex: 1.15; min-width: 0; display: grid; grid-template: auto 1fr auto / 1.1fr 1fr; gap: 4px 8px; align-content: space-between; padding: 5px 8px 6px; background: #e3f1ec; }
+  .pf98-jocal .jo-hd { font-weight: bold; }
+  .pf98-jocal .jo-mac .jo-hd { grid-column: 1 / -1; color: #00514a; }
+  .pf98-jocal .jo-file { grid-row: 2 / 4; position: relative; align-self: start; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #00514a; }
+  .pf98-jocal .jo-name { padding: 1px 4px; background: #00514a; color: #fff; }
+  .pf98-jocal ol { margin: 0; padding: 0; list-style: none; }
+  .pf98-jocal li { display: flex; justify-content: space-between; margin: 0; padding: 2px 4px; transition: background .2s; }
+  .pf98-jocal li.due { background: #ffe58a; }
+  .pf98-jocal .jo-scan { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #008080; opacity: 0; }
+  .pf98-jocal .jo-row { align-self: start; display: flex; align-items: center; gap: 5px; }
+  .pf98-jocal .jo-llm { flex: none; display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; background: #c0c0c0; box-shadow: var(--w98-bevel-raised); }
+  .pf98-jocal.is-reading .jo-llm { background: #c0ffc0; animation: pf98-jocal-think .35s steps(2) infinite; }
+  @keyframes pf98-jocal-think { to { transform: translateY(-2px); } }
+  .pf98-jocal .jo-clip { align-self: end; display: flex; gap: 4px; padding: 3px 4px; background: #fff; box-shadow: 0 0 0 1px #00514a; white-space: nowrap; clip-path: inset(-1px calc(100% + 1px) -1px -1px); transition: clip-path .5s cubic-bezier(.2, .8, .2, 1); }
+  .pf98-jocal.is-copied .jo-clip { clip-path: inset(-1px); }
+  .pf98-jocal .jo-clip b { font-weight: normal; }
+  .pf98-jocal .jo-cloud { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 5px 8px 6px; border-left: 3px double #fff; background: #111; color: #fff; }
+  .pf98-jocal .jo-cmd, .pf98-jocal .jo-out { font: 9.5px/1.35 "Lucida Console", Monaco, monospace; overflow-wrap: anywhere; }
+  .pf98-jocal .jo-out { color: #7dff7d; }
+  .pf98-jocal .jo-zero { margin-top: auto; font-weight: bold; color: #ffe58a; opacity: 0; transition: opacity .4s; }
+  .pf98-jocal.is-copied .jo-zero { opacity: 1; }
 </style>
 <script>
   (window.pf98Demos = window.pf98Demos || {})["jocal"] = function (el, kit) {
-    var typed = kit.$(".jo-typed"), llm = kit.$(".jo-llm"), st = kit.$(".jo-st");
-    var pk = kit.$(".fl-pk"), l1 = kit.$(".fl-l1");
-    function at(side) { pk.style.opacity = side == null ? 0 : 1; if (side != null) pk.style.left = side ? "75%" : "25%"; }
-    function model(s) { llm.className = "fl-n jo-llm" + (s === "off" ? " off" : s === "starting" ? " on" : " ok"); st.textContent = "local LLM · " + s; }
+    var CMD = '! jocal ask --copy "who is overdue?" < customers.csv';
+    var OUT = "jocal: answer copied (4b on this Mac)";
+    var cmd = kit.$(".jo-cmd"), out = kit.$(".jo-out"), st = kit.$(".jo-st"), clip = kit.$(".jo-clip span");
+    var rows = kit.$$("li"), scan = kit.$(".jo-scan"), file = kit.$(".jo-file");
+    clip.textContent = "Ben, Dev";
+    function mark(i) { if (rows[i].hasAttribute("data-due")) rows[i].className = "due"; }
 
     if (kit.still) {
-      typed.textContent = "jocal pi"; model("ready"); at(1);
-      l1.textContent = "> rename fetch_rows → edited 3 files";
+      cmd.textContent = CMD; out.textContent = OUT; st.textContent = "local model";
+      rows.forEach(function (_, i) { mark(i); });
+      el.classList.add("is-copied");
       return;
     }
-    kit.every(11000, function () {
-      typed.textContent = ""; model("off"); at(null); l1.textContent = "one command:";
-      "jocal pi".split("").forEach(function (ch, i) { kit.later(300 + i * 70, function () { typed.textContent += ch; }); });
-      kit.later(1200, function () { model("starting"); l1.textContent = "starts a model server on this Mac"; });
-      kit.later(2300, function () { model("ready"); l1.textContent = "agent is wired to it, offline"; });
-      // two round trips: prompt out to the local model, answer back to the agent
-      [["> rename fetch_rows to load_rows", "edits src/db.py, src/jobs.py…"], ["> run the tests", "✓ 12 passed"]].forEach(function (q, k) {
-        var t = 3400 + k * 2200;
-        kit.later(t, function () { at(0); l1.textContent = q[0]; });
-        kit.later(t + 100, function () { at(1); });
-        kit.later(t + 1100, function () { at(0); l1.textContent = q[1]; });
+    kit.every(10500, function () {
+      el.classList.remove("is-reading", "is-copied");
+      rows.forEach(function (r) { r.className = ""; });
+      cmd.textContent = out.textContent = ""; st.textContent = "local model, off";
+      CMD.split("").forEach(function (_, i) { kit.later(300 + i * 30, function () { cmd.textContent = CMD.slice(0, i + 1); }); });
+      kit.later(2100, function () { st.textContent = "local model starts"; });
+      kit.later(2900, function () {
+        el.classList.add("is-reading"); st.textContent = "reads the file here";
+        scan.animate([{ top: "0", opacity: 1 }, { top: file.clientHeight - 3 + "px", opacity: 1 }], { duration: 2000 });
       });
-      kit.later(8200, function () { at(null); model("off"); l1.textContent = "session ends → model stops, RAM freed"; });
+      rows.forEach(function (_, i) { kit.later(3500 + i * 420, function () { mark(i); }); });
+      kit.later(5200, function () { el.classList.remove("is-reading"); el.classList.add("is-copied"); st.textContent = "answers to you"; });
+      kit.later(5900, function () { out.textContent = OUT; });
     });
   };
 </script>

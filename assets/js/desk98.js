@@ -372,6 +372,7 @@
     var el = t.closest(".window98");
     if (t.dataset.act === "close") close(el);
     if (t.dataset.act === "max") toggleMaximize(el);
+    if (t.dataset.act === "open") open(t.dataset.open, t);
   });
 
   /* Focus on press; drag by the title bar; double-click the title bar to maximize. */
@@ -428,6 +429,8 @@
 
   /* ================= start ================= */
 
+  /* Windows that wait to be opened (/portfolio/); without JS they all show. */
+  wins.forEach(function (el) { if (el.hasAttribute("data-closed")) el.hidden = true; });
   layout();
   wide.addEventListener("change", layout);
   /* Pull windows back inside the desktop after a resize. */
