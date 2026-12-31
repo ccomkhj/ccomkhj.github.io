@@ -1,109 +1,19 @@
 {%- comment -%}
-  product-demo demo: what you type, and the video that comes back. The clip is real output:
-  seconds 8.6–20.6 of docs/sample/repo-tour.mp4 in the product-demo repo, re-encoded small and
-  silent. LINES and MARKS come from that demo's .srt and demo.json (`at` phrases).
-  Told in three beats: one sentence becomes a script; the waiting is cut out of the recording;
-  the result plays, and every action lands on the word that names it.
+  product-demo demo: the video the plugin made about itself, one sentence in, one demo out.
+  The clip is docs/media/report-2d.webp in the product-demo repo (its README's 2D video),
+  re-encoded as a small silent MP4. The poster is its first frame.
 {%- endcomment -%}
 <div class="pf98-screen pf98-product-demo" data-demo="product-demo">
-  <div class="pd-work">
-    <div class="pd-ask"><b>&gt;</b> <span class="pd-type"></span><i class="pd-caret"></i></div>
-    <p class="pd-script">
-      <span>Open <b>the skills folder</b>, and look inside.</span>
-      <span>There is no video editor in here.</span>
-      <span>There are <b>five skills</b>, written in plain English.</span>
-      <span>The main one is <b>called run</b>, and it is a single text file.</span>
-    </p>
-    <div class="pd-cut">
-      <div class="pd-note"></div>
-      <div class="pd-track"><i class="h"></i><i class="m"></i><i class="w"></i><i class="h"></i><i class="m"></i><i class="w"></i><i class="h"></i><i class="m"></i><i class="w"></i><i class="h"></i><u class="pd-head"></u></div>
-    </div>
-  </div>
-  <div class="pd-out"><video muted playsinline preload="none" poster="{{ '/assets/video/product-demo-clip.jpg' | relative_url }}" src="{{ '/assets/video/product-demo-clip.mp4' | relative_url }}"></video></div>
+  <video muted loop playsinline preload="none" poster="{{ '/assets/video/product-demo-clip.jpg' | relative_url }}" src="{{ '/assets/video/product-demo-clip.mp4' | relative_url }}"></video>
 </div>
 <style>
-  .pf98-product-demo { container-type: size; display: flex; background: #fff; color: #000; font: 10px/1.4 Arial, sans-serif; }
-  .pf98-product-demo .pd-work { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 8px 10px; box-sizing: border-box; }
-  .pf98-product-demo .pd-ask { min-height: 28px; font: 10px/14px "Lucida Console", Monaco, monospace; color: #000080; }
-  .pf98-product-demo .pd-caret { display: inline-block; width: 5px; height: 10px; margin-left: 1px; vertical-align: -1px; background: #000080; }
-  .pf98-product-demo.is-cut .pd-caret { visibility: hidden; }
-  .pf98-product-demo .pd-script { margin: 0; font-size: 11px; line-height: 1.45; }
-  .pf98-product-demo .pd-script span { opacity: 0; transition: opacity .3s, color .2s; }
-  .pf98-product-demo .pd-script span.in { opacity: 1; }
-  .pf98-product-demo .pd-script b { padding: 0 1px; font-weight: bold; }
-  .pf98-product-demo.is-on .pd-script span { color: #6b6b6b; }
-  .pf98-product-demo.is-on .pd-script span.now { color: #000; }
-  .pf98-product-demo .pd-script b.hit { background: #000080; color: #fff; }
-
-  /* The take: actions with long waits between them. Cutting lets the waits shrink to nothing
-     and spreads the actions to where the voice names them. */
-  .pf98-product-demo .pd-note { margin-bottom: 3px; }
-  .pf98-product-demo .pd-track { position: relative; display: flex; height: 14px; background: #e8e8e8; box-shadow: var(--w98-bevel-field); padding: 2px; overflow: hidden; }
-  .pf98-product-demo .pd-track i { flex: 0 1 0; min-width: 0; transition: flex-grow .9s cubic-bezier(.2, .8, .2, 1); }
-  .pf98-product-demo .pd-track .m { flex-grow: .6; background: #008080; }
-  .pf98-product-demo .pd-track .m.hit { background: #000080; }
-  .pf98-product-demo .pd-track .w { flex-grow: 4; background: repeating-linear-gradient(135deg, #b8b8b8 0 3px, #e8e8e8 3px 6px); }
-  .pf98-product-demo .pd-track .h { background: #fff; }
-  .pf98-product-demo.is-cut .pd-track .w { flex-grow: 0; }
-  .pf98-product-demo.is-cut .pd-track .h { flex-grow: var(--h); }
-  .pf98-product-demo .pd-track .h:nth-of-type(1) { --h: 1.1; }
-  .pf98-product-demo .pd-track .h:nth-of-type(4) { --h: 4.4; }
-  .pf98-product-demo .pd-track .h:nth-of-type(7) { --h: 3.3; }
-  .pf98-product-demo .pd-track .h:nth-of-type(10) { --h: 1.4; }
-  .pf98-product-demo .pd-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: #c00000; visibility: hidden; }
-  .pf98-product-demo.is-on .pd-head { visibility: visible; }
-
-  .pf98-product-demo .pd-out { flex: none; height: 100%; aspect-ratio: 16 / 9; background: #000; }
-  .pf98-product-demo .pd-out video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .25; transition: opacity .4s; }
-  .pf98-product-demo.is-on .pd-out video { opacity: 1; }
-
-  /* Narrow (phones): the work fills the screen, then gives way to the result */
-  @container (max-width: 460px) {
-    .pf98-product-demo .pd-out { width: 100%; height: 100%; aspect-ratio: auto; }
-    .pf98-product-demo .pd-out video { object-fit: contain; }
-    .pf98-product-demo .pd-work { position: absolute; inset: 0; z-index: 1; background: #fff; transition: clip-path .5s cubic-bezier(.2, .8, .2, 1); clip-path: inset(0); }
-    .pf98-product-demo.is-on .pd-work { clip-path: inset(0 0 100% 0); }
-  }
+  .pf98-product-demo { box-sizing: border-box; padding: 2px; background: #f4f1eb; } /* the clip's own paper, so the letterbox disappears */
+  .pf98-product-demo video { display: block; width: 100%; height: 100%; object-fit: contain; }
 </style>
 <script>
   (window.pf98Demos = window.pf98Demos || {})["product-demo"] = function (el, kit) {
-    var ASK = "/product-demo:run Show a developer what is inside this repository";
-    var LINES = [0, 2.8, 5, 8.2], MARKS = [1.1, 6.1, 10], LENGTH = 12; // seconds in the clip, read off its frames
-    var type = kit.$(".pd-type"), note = kit.$(".pd-note"), video = kit.$("video"), head = kit.$(".pd-head");
-    var lines = kit.$$(".pd-script span"), words = kit.$$(".pd-script b"), marks = kit.$$(".pd-track .m");
-    var PLAY = 4600;
-
-    function has(list, i, cls, only) { list.forEach(function (n, k) { n.classList.toggle(cls, only ? k === i : k <= i); }); }
-    function reset() {
-      el.classList.remove("is-on", "is-cut");
-      type.textContent = "";
-      note.textContent = "You type one sentence.";
-      has(lines, -1, "in"); has(lines, -1, "now", true); has(words, -1, "hit"); has(marks, -1, "hit");
-      video.pause();
-    }
-
-    if (kit.still) {
-      type.textContent = ASK; note.textContent = "Every click lands on the word that names it.";
-      has(lines, 3, "in"); has(words, 2, "hit"); has(marks, 2, "hit");
-      el.classList.add("is-on", "is-cut");
-      return;
-    }
-    kit.every(PLAY + LENGTH * 1000 + 1200, function () {
-      reset();
-      ASK.split("").forEach(function (_, i) { kit.later(200 + i * 18, function () { type.textContent = ASK.slice(0, i + 1); }); });
-      kit.later(1500, function () { note.textContent = "Claude writes the script and records the clicks."; });
-      lines.forEach(function (_, i) { kit.later(1600 + i * 220, function () { has(lines, i, "in"); }); });
-      kit.later(3300, function () { el.classList.add("is-cut"); note.textContent = "The waiting is cut."; });
-      kit.later(PLAY, function () {
-        el.classList.add("is-on");
-        note.textContent = "Every click lands on the word that names it.";
-        video.currentTime = 0;
-        var p = video.play();
-        if (p) p.catch(function () {}); // no autoplay: the first frame stays, the words still run
-        head.animate([{ left: "0%" }, { left: "100%" }], { duration: LENGTH * 1000 });
-      });
-      LINES.forEach(function (t, i) { kit.later(PLAY + t * 1000, function () { has(lines, i, "now", true); }); });
-      MARKS.forEach(function (t, i) { kit.later(PLAY + t * 1000, function () { has(words, i, "hit"); has(marks, i, "hit"); }); });
-    });
+    if (kit.still) return; // reduced motion: the poster stays
+    var p = kit.$("video").play();
+    if (p) p.catch(function () {}); // no autoplay: the poster stays
   };
 </script>
