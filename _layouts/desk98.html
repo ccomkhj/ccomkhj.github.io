@@ -11,7 +11,8 @@ layout: default
   Front matter:
     heading       h2 | h3, where the content is cut into windows
     view          default window view: notepad | icons, or explorer: every section becomes a
-                  folder of one Explorer window instead (folder tree left, link list right)
+                  folder of one Explorer window instead (folder tree left, link list right),
+                  rendered before the shared shell, so a phone starts with the list
     title_prefix  put before each section name in its title bar (e.g. C:\Favorites\);
                   in the explorer view, the root of the address bar
     headline      true: the first paragraph is the page's one line, large on the desktop, and the
@@ -26,6 +27,8 @@ layout: default
 {%- assign close = '</' | append: page.heading | append: '>' -%}
 {%- assign parts = content | split: marker -%}
 {%- assign intro = parts.first | split: '</p>' | first | strip_html | strip -%}
+{%- assign content_first = false -%}
+{%- if page.headline or page.view == "explorer" %}{% assign content_first = true %}{% endif -%}
 {%- capture controls -%}
 <div class="title-bar-controls"><button aria-label="Minimize" data-act="close"></button><button aria-label="Maximize" data-act="max"></button><button aria-label="Close" data-act="close"></button></div>
 {%- endcapture -%}
@@ -33,9 +36,10 @@ layout: default
 <div class="desk98" id="desk98">
   {%- if page.headline %}
   <p class="desk98-line">{{ intro }}</p>
-  {%- else %}
-  {% include desk98-shell.html intro=intro intro_label=page.intro_label %}
   {%- endif %}
+  {%- unless content_first %}
+  {% include desk98-shell.html intro=intro intro_label=page.intro_label %}
+  {%- endunless %}
 
   {%- if page.view == "explorer" %}
   {%- assign root_name = page.title_prefix | split: "\" | last | default: page.title %}
@@ -49,7 +53,7 @@ layout: default
       <div class="desk98-xbar">
         <span>Address</span>
         <div class="desk98-xaddr"><span class="glyph98" aria-hidden="true">⭐</span><span data-addr>{{ page.title_prefix | default: page.title }}</span></div>
-        <input type="search" placeholder="Search {{ root_name | downcase }}…  ( / )" aria-label="Search {{ root_name | downcase }}" hidden>
+        <input type="search" placeholder="Search {{ root_name | downcase }}…" aria-label="Search {{ root_name | downcase }}" hidden>
       </div>
       <div class="desk98-xmain">
         <nav class="desk98-xtree" aria-label="Folders" hidden></nav>
@@ -65,10 +69,10 @@ layout: default
             {{ body }}
           </section>
           {%- endfor %}
-          <p class="desk98-xempty" hidden>No shortcuts match.</p>
+          <div class="desk98-xempty" hidden><p>No shortcut matches “<b data-query></b>”.</p><button type="button" data-clear>Clear search</button></div>
         </div>
       </div>
-      <div class="status-bar"><p class="status-bar-field desk98-count" data-count></p><p class="status-bar-field" data-status></p><p class="status-bar-field desk98-zone">🌐 Internet zone</p></div>
+      <div class="status-bar"><p class="status-bar-field desk98-count" data-count role="status"></p><p class="status-bar-field" data-status></p><p class="status-bar-field desk98-zone">🌐 Internet zone</p></div>
     </div>
   </section>
   {%- else %}
@@ -119,6 +123,8 @@ layout: default
   {%- if page.headline %}
   {% include desk98-shell.html %}
   {{ docked }}
+  {%- elsif content_first %}
+  {% include desk98-shell.html intro=intro intro_label=page.intro_label %}
   {%- endif %}
 </div>
 

@@ -166,12 +166,16 @@
 .desk98-tile:focus .desk98-tile-label { background: var(--w98-select-bg); color: var(--w98-select-text); border-color: #ffff80; text-decoration: none; }
 
 /* Explorer view: one window, folder tree left, shortcuts with descriptions right.
-   Without .desk98--live (no JS, or narrow) the tree is hidden and the list is the page. */
+   Without .desk98--live (no JS, or narrow) the tree is hidden, the list is the page, and the
+   address bar, a drop-down of the folders, sticks to the top of it. */
+.desk98-explorer { --xbar-stuck: 0px; }
 .desk98-explorer [hidden] { display: none !important; }
 .desk98-explorer .window98-body { gap: 4px; }
 .desk98-xbar { display: flex; align-items: center; gap: 6px; flex: none; }
 .desk98-xaddr {
+  position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -183,11 +187,17 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.desk98-xbar input { width: 220px; height: 22px; font: 12px var(--w98-font-ui); }
+.desk98-xaddr [data-addr] { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.desk98-xaddr select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; } /* 16px: iOS zooms into smaller fields */
+.desk98-xaddr:focus-within, .desk98 .desk98-xbar input:focus { outline: 1px dotted var(--w98-text); outline-offset: -4px; }
+.desk98-xdrop { flex: none; align-self: stretch; display: grid; place-items: center; width: 16px; margin: 2px -4px 2px 0; background: var(--w98-face); box-shadow: var(--w98-bevel-raised); }
+.desk98-xdrop::before { content: ""; border: 4px solid transparent; border-top-color: var(--w98-text); border-bottom: 0; }
+.desk98 .desk98-xbar input { width: 220px; height: 22px; margin: 0; font: 12px var(--w98-font-ui); box-shadow: var(--w98-bevel-field); }
+.desk98-xbar input::placeholder { color: #555; opacity: 1; }
 .desk98-xtree, .desk98-xlist { background: var(--w98-field); box-shadow: var(--w98-bevel-field); }
 .desk98-xtree { padding: 4px 2px; overflow: auto; }
-.desk98-xlist { position: relative; font: 13px/1.4 var(--w98-font-ui); -webkit-user-select: text; user-select: text; }
-.desk98--live .desk98-xmain { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 3px; }
+.desk98-xlist { position: relative; container-type: inline-size; font: 13px/1.4 var(--w98-font-ui); -webkit-user-select: text; user-select: text; }
+.desk98--live .desk98-xmain { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(190px, 27%, 290px) minmax(0, 1fr); gap: 3px; }
 .desk98--live .desk98-xlist { overflow-y: auto; }
 .desk98:not(.desk98--live) .desk98-xtree { display: none; }
 
@@ -203,19 +213,22 @@
   background: none;
   box-shadow: none;
   color: var(--w98-text);
-  font: 12px/1 var(--w98-font-ui);
+  font: 12px/1.2 var(--w98-font-ui);
   text-align: left;
-  white-space: nowrap;
   cursor: pointer;
 }
 .desk98 .desk98-node:focus { outline: none; }
 .desk98-node--1 { padding-left: 16px !important; }
 .desk98-node--2 { padding-left: 34px !important; }
-.desk98-node-label { flex: 1; overflow: hidden; text-overflow: ellipsis; padding: 1px 2px; border: 1px dotted transparent; }
-.desk98-node-n { color: var(--w98-shadow); font-size: 11px; }
+.desk98-node-label { flex: 1; min-width: 0; padding: 1px 2px; border: 1px dotted transparent; }
+.desk98-node-n { color: #555; font: 11px var(--w98-font-ui); font-variant-numeric: tabular-nums; }
+.desk98 .desk98-node:disabled { color: #767676; text-shadow: none; cursor: default; }
+.desk98 .desk98-node:disabled * { color: inherit; text-decoration: none; }
+.desk98 .desk98-node:disabled .glyph98 { opacity: .45; }
 .desk98-node:hover .desk98-node-label { color: var(--w98-select-bg); text-decoration: underline; }
 .desk98-node.selected .desk98-node-label { background: var(--w98-select-bg); color: var(--w98-select-text); text-decoration: none; }
-.desk98-node:focus-visible .desk98-node-label { border-color: #ffff80; }
+.desk98-node:focus-visible .desk98-node-label { border-color: var(--w98-text); }
+.desk98-node.selected:focus-visible .desk98-node-label { border-color: #ffff80; }
 
 /* List: a header per folder, a sticky bar per subfolder, a row per shortcut */
 .desk98-xhead { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; background: linear-gradient(90deg, #fff 50%, #e4ecfb); }
@@ -226,9 +239,10 @@
 .desk98-folder > p { margin: 8px 12px 2px; color: var(--w98-select-bg); font: bold 11px var(--w98-font); } /* no-JS subfolder names */
 .desk98-folder > ul { margin: 0 12px 8px; padding-left: 18px; }
 .desk98-folder > ul a { color: #0000ee; }
+.desk98-folder, .desk98-xgroup { scroll-margin-top: var(--xbar-stuck); }
 .desk98-xgroup h3 {
   position: sticky;
-  top: 0;
+  top: var(--xbar-stuck);
   z-index: 1;
   display: flex;
   justify-content: space-between;
@@ -254,22 +268,40 @@
 .desk98-row-glyph { text-align: center; }
 .desk98-row-title { display: block; font-weight: bold; }
 .desk98-row-desc { display: block; color: #444; font-size: 12.5px; }
-.desk98-row-meta { text-align: right; color: var(--w98-shadow); font-size: 11px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk98-row-meta { text-align: right; color: #555; font-size: 11px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .desk98-row-meta em { display: inline-block; margin-bottom: 2px; padding: 0 4px; border: 1px solid var(--w98-face); color: var(--w98-select-bg); font-style: normal; }
 .desk98-row-meta span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .desk98-row--kid { padding: 3px 12px 5px 42px; grid-template-columns: 18px minmax(0, 1fr) 150px; font-size: 12.5px; }
 .desk98-row--kid .desk98-row-title { font-weight: normal; }
 .desk98-row--note { color: #555 !important; font-style: italic; }
+.desk98-row mark { background: #ffff80; color: inherit; }
+a.desk98-row:visited .desk98-row-title { color: #800080; } /* already read, on this computer */
 a.desk98-row:hover { background: #eef2ff; }
 a.desk98-row:hover .desk98-row-title { color: var(--w98-select-bg); text-decoration: underline; }
 a.desk98-row:focus { background: var(--w98-select-bg); }
 a.desk98-row:focus * { color: var(--w98-select-text) !important; }
-.desk98-xempty { padding: 24px; color: var(--w98-shadow); text-align: center; }
+a.desk98-row:focus mark { background: none; text-decoration: underline; }
+.desk98-xempty { padding: 32px 24px; text-align: center; }
+.desk98-xempty p { margin: 0 0 12px; font: 13px/1.4 var(--w98-font-ui); overflow-wrap: anywhere; }
 .desk98-zone { flex: 0 0 120px; }
-@media (max-width: 600px) {
-  .desk98-xbar input { width: 120px; }
-  .desk98-row, .desk98-row--kid { grid-template-columns: 22px minmax(0, 1fr); }
-  .desk98-row-meta { display: none; }
+/* A narrow list (phone, or the window on a small laptop): the kind and site go under the text. */
+@container (max-width: 560px) {
+  .desk98-row { grid-template-columns: 22px minmax(0, 1fr); }
+  .desk98-row--kid { grid-template-columns: 18px minmax(0, 1fr); }
+  .desk98-row-meta { grid-column: 2; display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+  .desk98-row-meta em { margin: 0; }
+}
+/* Stacked: search on its own line, which scrolls away; the address bar below it stays. */
+.desk98:not(.desk98--live) .desk98-explorer {
+  --xbar-stuck: 40px;
+  .menubar98 { display: none; }
+  .desk98-xbar { position: sticky; top: -40px; z-index: 2; flex-wrap: wrap; gap: 4px; padding-bottom: 4px; background: var(--w98-face); }
+  .desk98-xbar > span { display: none; }
+  .desk98-xbar input { order: -1; flex: 0 0 100%; width: 100%; height: 36px; font-size: 16px; }
+  .desk98-xaddr { height: 36px; font-size: 14px; }
+  .desk98-xdrop { width: 30px; }
+  .desk98-xempty button { min-height: 36px; }
+  a.desk98-row { min-height: 44px; box-sizing: border-box; }
 }
 
 /* The page's one line, on the desktop above the lead window (/about/, /portfolio/). Its left edge

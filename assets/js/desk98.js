@@ -126,9 +126,11 @@
   /* ================= explorer view ================= */
 
   /* Bookmarks: every section a folder, every bold line in it a subfolder. The tree lists them,
-     the list shows each shortcut with its description, and the address bar follows the list. */
+     the list shows each shortcut with its description, and the address bar follows the list.
+     The address bar is also a drop-down of the folders: on a phone, where there is no room
+     for the tree, it is the way to jump between them. */
   var KINDS = [
-    [/\.pdf($|[?#])/i, "📄", "PDF"],
+    [/\.pdf($|[?#])|\/pdf\//i, "📄", "PDF"],
     [/youtube\.com|youtu\.be/, "📺", "Video"],
     [/github\.com/, "💾", "Repo"],
     [/^\//, "📝", "Post"]
@@ -144,6 +146,13 @@
     return e;
   }
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+  /* Text with every match of `re` marked; null clears the marks. */
+  function mark(node, re) {
+    var text = node.textContent;
+    if (!re) { if (node.firstElementChild) node.textContent = text; return; }
+    node.replaceChildren.apply(node, text.split(re).map(function (s, i) { return i % 2 ? el("mark", null, s) : s; }));
+  }
 
   function row(item, kid) {
     var k = item.href ? kind(item.href) : [null, "📝", ""];
@@ -171,6 +180,9 @@
     var tree = win.querySelector(".desk98-xtree");
     var search = win.querySelector('input[type="search"]');
     var addr = win.querySelector("[data-addr]");
+    var bar = win.querySelector(".desk98-xbar");
+    var menu = el("select");
+    var status = win.querySelector("[data-status]");
     var empty = list.querySelector(".desk98-xempty");
     var base = win.dataset.root.replace(/\\$/, "");
     var stops = [], folders = 0, subfolders = 0;
@@ -179,9 +191,19 @@
       var b = el("button", "desk98-node desk98-node--" + depth);
       b.type = "button";
       b.dataset.to = target;
+      b.title = label;
       b.append(el("span", "glyph98", glyph), el("span", "desk98-node-label", label), el("span", "desk98-node-n"));
       tree.append(b);
-      return b;
+      var o = el("option");
+      o.value = target;
+      o.dataset.label = "\u00a0".repeat(depth * 4) + label;
+      menu.append(o);
+      return { button: b, option: o };
+    }
+    function setCount(n, total) {
+      n.button.lastChild.textContent = total;
+      n.option.textContent = n.option.dataset.label + " (" + total + ")";
+      n.button.disabled = n.option.disabled = !total;
     }
     /* A list position the tree and address bar can point at: a folder or a subfolder. */
     function stop(target, path, n) {
@@ -216,8 +238,10 @@
         var box = el("div", "desk98-xgroup");
         box.append(el("h3", null, g.name || name));
         g.items.forEach(function (item) {
-          box.append(row(item, false));
-          item.kids.forEach(function (kid) { box.append(row(kid, true)); });
+          var rows = [row(item, false)].concat(item.kids.map(function (kid) { return row(kid, true); }));
+          /* A shortcut is also found by its folder's name. */
+          rows.forEach(function (r) { r.dataset.q += (" " + name + " " + (g.name || "")).toLowerCase(); });
+          box.append.apply(box, rows);
         });
         folder.append(box);
         if (!g.name) return;
@@ -230,51 +254,88 @@
     /* Counts in the tree, headers and status bar, for what the search leaves showing. */
     function shown(box) { return box.querySelectorAll("a.desk98-row:not([hidden])").length; }
     function tally() {
-      stops.forEach(function (s) { s.node.lastChild.textContent = shown(s.el); });
+      stops.forEach(function (s) { setCount(s.node, shown(s.el)); });
       list.querySelectorAll(".desk98-folder").forEach(function (f) { f.querySelector("small").textContent = shown(f) + " shortcuts"; });
       list.querySelectorAll(".desk98-xgroup").forEach(function (g) { g.firstChild.dataset.n = shown(g); });
       var all = shown(list);
-      rootNode.lastChild.textContent = all;
+      setCount(rootNode, all);
       count(list, all);
       return all;
     }
-    tally();
-    win.querySelector("[data-status]").textContent = folders + " folders, " + subfolders + " subfolders";
+    var total = tally();
+    function idle(text) { status.textContent = status.dataset.idle = text; }
+    var contents = folders + " folders, " + subfolders + " subfolders";
+    idle(contents);
+    menu.setAttribute("aria-label", "Go to folder");
+    addr.parentNode.append(el("span", "desk98-xdrop"), menu);
+    addr.setAttribute("aria-hidden", "true"); /* the drop-down says it */
+    if (!coarse) search.placeholder += "  ( / )";
     tree.hidden = false;
     search.hidden = false;
 
+    /* Show where the list is: in the tree, the address bar and its drop-down. */
     function select(target) {
-      tree.querySelectorAll(".desk98-node").forEach(function (b) { b.classList.toggle("selected", b.dataset.to === target); });
+      var at = target && document.getElementById(target);
+      addr.textContent = base + (at ? "\\" + at.dataset.path : "");
+      menu.value = target;
+      tree.querySelectorAll(".desk98-node").forEach(function (b) {
+        var on = b.dataset.to === target;
+        b.classList.toggle("selected", on);
+        if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      });
     }
+    /* After a jump the chosen folder stays selected until the reader scrolls: the last folders
+       are too short to reach the top of the list. */
+    var held = false;
+    ["wheel", "touchmove", "pointerdown", "keydown"].forEach(function (type) {
+      document.addEventListener(type, function () { held = false; }, { passive: true });
+    });
     function jump(id) {
       var t = id && document.getElementById(id);
       if (id && (!t || !list.contains(t))) return;
       root.scrollTop = 0;
       list.scrollTo({ top: t ? t.offsetTop : 0, behavior: reduced || !id ? "auto" : "smooth" });
-      if (!live() && t) t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      if (!live()) (t || win).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      held = true;
       select(id);
     }
     select("");
-    addr.textContent = base;
     jumps.push(jump);
     tree.addEventListener("click", function (e) {
       var b = e.target.closest(".desk98-node");
       if (b) jump(b.dataset.to);
     });
-    list.addEventListener("scroll", function () {
-      var y = list.scrollTop + 24, cur = null;
-      stops.forEach(function (s) { if (!s.el.hidden && s.el.offsetTop <= y) cur = s; });
-      addr.textContent = base + (cur ? "\\" + cur.el.dataset.path : "");
-      select(cur ? cur.el.id : "");
-    }, { passive: true });
+    menu.addEventListener("change", function () { jump(menu.value); });
+    /* The list scrolls in its window; stacked, the page scrolls it under the address bar. */
+    function follow() {
+      if (held) return;
+      var y = (live() ? list.getBoundingClientRect().top : bar.getBoundingClientRect().bottom) + 24, cur = "";
+      stops.forEach(function (s) { if (!s.el.hidden && s.el.getBoundingClientRect().top <= y) cur = s.el.id; });
+      if (cur !== menu.value) select(cur);
+    }
+    list.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("scroll", function () { if (!live()) follow(); }, { passive: true });
 
-    search.addEventListener("input", function () {
-      var q = search.value.trim().toLowerCase();
-      list.querySelectorAll(".desk98-row").forEach(function (r) { r.hidden = !!q && r.dataset.q.indexOf(q) < 0; });
+    /* Every word has to match, in the title, description, address or folder name. */
+    function filter() {
+      var words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var re = words.length ? new RegExp("(" + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "i") : null;
+      list.querySelectorAll(".desk98-row").forEach(function (r) {
+        r.hidden = !words.every(function (w) { return r.dataset.q.indexOf(w) >= 0; });
+        r.querySelectorAll(".desk98-row-title, .desk98-row-desc").forEach(function (n) { mark(n, r.hidden ? null : re); });
+      });
       list.querySelectorAll(".desk98-xgroup, .desk98-folder").forEach(function (g) { g.hidden = !g.querySelector(".desk98-row:not([hidden])"); });
-      empty.hidden = tally() > 0;
+      var hits = tally();
+      empty.hidden = hits > 0;
+      empty.querySelector("[data-query]").textContent = search.value.trim();
+      idle(words.length ? hits + " of " + total + " shortcuts match" : contents);
       list.scrollTop = 0;
-    });
+      select("");
+    }
+    function clear() { search.value = ""; filter(); search.focus(); }
+    search.addEventListener("input", filter);
+    search.addEventListener("keydown", function (e) { if (e.key === "Escape" && search.value) { e.preventDefault(); clear(); } });
+    empty.querySelector("[data-clear]").addEventListener("click", clear);
     document.addEventListener("keydown", function (e) {
       if (e.key !== "/" || win.hidden || e.target.closest("input, textarea, select, [contenteditable]")) return;
       e.preventDefault();
