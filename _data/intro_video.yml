@@ -1,0 +1,65 @@
+# /about/video/ (_pages/about_video.html): chapters and spoken lines of the intro video, in seconds.
+# Generated from the demo's .srt and .editmap.json; redo it whenever the mp4 is re-exported.
+file: /assets/video/huijo-intro.mp4
+poster: /assets/video/huijo-intro-poster.jpg
+duration: 99.2
+chapters:
+  - id: big-team
+    title: "Big team, one part"
+    start: 0.0
+    end: 19.3
+    lines:
+      - { at: 0.0, text: "I'm Huijo." }
+      - { at: 0.63, text: "I started in a big team at Hyundai Mobis." }
+      - { at: 3.2, text: "With the carmaker's engineers and our own," }
+      - { at: 5.87, text: "we got electric car parts ready for mass production." }
+      - { at: 9.17, text: "I worked on the inverter, which powers the motor," }
+      - { at: 12.28, text: "and helped cut defects by fifteen percent." }
+      - { at: 14.95, text: "But I only owned one stage, the prototype." }
+      - { at: 17.59, text: "I wanted the whole journey." }
+  - id: from-scratch
+    title: "A company from scratch"
+    start: 19.3
+    end: 33.67
+    lines:
+      - { at: 19.3, text: "So I moved to Germany, studied robotics, and co-founded a company as CTO." }
+      - { at: 24.49, text: "We started with no technology and no revenue." }
+      - { at: 27.7, text: "What we built was hexafarms: AI that helps greenhouse growers predict their harvest." }
+  - id: qr-codes
+    title: "The QR code mistake"
+    start: 33.67
+    end: 48.63
+    lines:
+      - { at: 33.67, text: "One of the first requests was a QR code system to track workers." }
+      - { at: 37.77, text: "I built exactly what the grower asked for." }
+      - { at: 40.47, text: "But scanning those QR codes got in the way, and the workers stopped using them." }
+      - { at: 45.54, text: "I had built the request, not solved the problem." }
+  - id: cart
+    title: "A cart instead of a drone"
+    start: 48.63
+    end: 68.07
+    lines:
+      - { at: 48.63, text: "The next request was drones." }
+      - { at: 50.33, text: "What growers needed was a harvest forecast." }
+      - { at: 52.93, text: "So we skipped the drone." }
+      - { at: 54.38, text: "A harvest cart already passed the plants every day, so that's where we put the camera." }
+      - { at: 59.59, text: "Over the years, as a team, we took forecast error from forty to thirty percent," }
+      - { at: 64.4, text: "and revenue from zero to four hundred thousand euros a year." }
+  - id: interview
+    title: "From interview to AI feature"
+    start: 68.07
+    end: 88.6
+    lines:
+      - { at: 68.07, text: "Today I'm at VOIDS, which helps online shops plan their stock." }
+      - { at: 71.97, text: "I set up our AI agent tools, and I interview customers." }
+      - { at: 75.43, text: "My interview notes pointed to one pain: chasing suppliers and shipping companies." }
+      - { at: 80.53, text: "So we're now building those conversations into the product:" }
+      - { at: 84.28, text: "an AI agent that helps customers handle and track them in one place." }
+  - id: close
+    title: "Bring me the problem"
+    start: 88.6
+    end: 99.2
+    lines:
+      - { at: 88.6, text: "I go for the challenge first, and I like to own it from start to finish." }
+      - { at: 93.83, text: "So bring me the problem, not the feature list." }
+      - { at: 97.17, text: "You'll find me at huijo.xyz." }

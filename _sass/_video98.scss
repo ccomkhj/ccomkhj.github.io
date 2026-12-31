@@ -1,0 +1,219 @@
+/* ==========================================================================
+   /about/video/ (_pages/about_video.html): the intro video in a Win98 media
+   player beside a Notepad transcript. From 1000px wide everything fits one
+   screen: the player takes the height that is left, the transcript matches it.
+   Colours, bevels, fonts: --w98-* tokens (_sass/_tokens.scss).
+   ========================================================================== */
+
+.video98-page #main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.video98-page .splash,
+.video98-page .page__content { margin: 0; padding: 0; }
+
+.video98 {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--w98-taskbar-h));
+  min-height: calc(100dvh - var(--w98-taskbar-h));
+  padding: 20px 8px 24px;
+  align-content: center;
+}
+.video98 [hidden] { display: none !important; }
+.video98 > :not(.video98-dither) { position: relative; min-width: 0; }
+.video98 .window-body { margin: 6px; }
+.video98 button { border: 0; border-radius: 0; margin: 0; font-weight: normal; transition: none; }
+.video98 ::selection { background: var(--w98-select-bg); color: var(--w98-select-text); }
+
+.video98 .video98-line {
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  color: var(--w98-highlight);
+  font: bold clamp(1.75rem, 3.4vw, 3.25rem)/1.05 var(--w98-font-ui);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.video98-line span { white-space: nowrap; }
+
+/* Lights down: the shutdown dither wipes over the desktop, behind the windows */
+.video98-dither {
+  position: fixed;
+  inset: 0;
+  background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path .7s steps(28);
+  pointer-events: none;
+}
+.is-playing .video98-dither { clip-path: inset(0); }
+
+/* --- Screen --- */
+.video98-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--w98-dark), 0 0 0 2px var(--w98-shadow);
+}
+.video98-stage video { display: block; width: 100%; height: 100%; }
+.video98 .video98-start {
+  position: absolute;
+  left: 3.2%;
+  bottom: 7%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 26px 16px 20px;
+  background: var(--w98-face);
+  box-shadow: inset 0 0 0 1px var(--w98-dark), var(--w98-bevel-default);
+  color: var(--w98-text);
+  font: bold clamp(18px, 2vw, 28px)/1 var(--w98-font-ui);
+  -webkit-font-smoothing: antialiased;
+  cursor: pointer;
+}
+.video98 .video98-start:active { box-shadow: var(--w98-bevel-pressed); }
+.video98 .video98-start:focus-visible { outline: 2px dotted var(--w98-text); outline-offset: -8px; }
+.video98-start svg { width: 1.1em; height: 1.1em; fill: var(--w98-select-bg); }
+.video98 .video98-error {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 12px;
+  background: var(--w98-field);
+  color: var(--w98-text);
+  font: 15px/1.4 var(--w98-font-ui);
+}
+.video98-end {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(340px, calc(100% - 16px));
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+}
+.video98 .video98-end p { margin: 14px 8px 18px; color: var(--w98-text); font: 17px/1.35 var(--w98-font-ui); -webkit-font-smoothing: antialiased; }
+.video98-end .btn98 { min-height: 32px; }
+
+/* --- Filmstrip: each frame is as wide as its chapter is long, so the slider above lines up --- */
+.video98-deck { padding-top: 8px; }
+.video98 .video98-seek {
+  --at: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--w98-select-bg), var(--w98-select-bg)) 0 50% / calc(var(--at) * 100%) 6px no-repeat,
+    linear-gradient(var(--w98-field), var(--w98-field)) 0 50% / 100% 6px no-repeat;
+  box-shadow: none;
+  transition: none; /* the theme eases every input, which leaves the fill behind the thumb */
+  cursor: pointer;
+}
+.video98 .video98-seek::-webkit-slider-runnable-track { height: 22px; background: none; box-shadow: none; border: 0; }
+.video98 .video98-seek::-moz-range-track { height: 22px; background: none; box-shadow: none; border: 0; }
+.video98 .video98-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px; height: 22px;
+  border: 0; border-radius: 0;
+  transform: none;
+  background: var(--w98-face);
+  box-shadow: var(--w98-bevel-raised);
+}
+.video98 .video98-seek::-moz-range-thumb {
+  width: 11px; height: 22px;
+  border: 0; border-radius: 0;
+  transform: none;
+  background: var(--w98-face);
+  box-shadow: var(--w98-bevel-raised);
+}
+.video98 .video98-seek:focus-visible { outline: 1px dotted var(--w98-text); outline-offset: 1px; }
+
+.video98-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 4px; padding: 2px; background: var(--w98-dark); }
+.video98 .video98-strip button {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  background: var(--w98-dark);
+  box-shadow: none;
+  color: var(--w98-highlight);
+  font: 12px/1.25 var(--w98-font-ui);
+  text-align: left;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  cursor: pointer;
+}
+.video98 .video98-strip img { display: block; width: 100%; height: 56px; object-fit: cover; border-radius: 0; box-shadow: none; }
+.video98-strip span { flex: 1; padding: 5px 6px 6px; }
+.video98 .video98-strip button:hover span { text-decoration: underline; text-underline-offset: 2px; }
+.video98 .video98-strip button[aria-current] { background: var(--w98-select-bg); }
+.video98 .video98-strip button:focus-visible { outline: 2px solid #ffff80; outline-offset: -2px; }
+
+.video98-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.video98 .video98-controls .btn98 { min-width: 0; min-height: 30px; }
+.video98 .video98-controls [data-play] { min-width: 84px; }
+.video98-controls [aria-pressed="true"] { box-shadow: var(--w98-bevel-pressed); }
+.video98-controls svg { width: 12px; height: 12px; }
+.i-pause, .is-playing .i-play { display: none; }
+.is-playing .i-pause { display: inline; }
+.video98-time { margin: 0 auto 0 6px; color: var(--w98-text); font: 13px var(--w98-font-ui); font-variant-numeric: tabular-nums; }
+
+/* --- Notepad --- */
+.video98-notes { display: flex; flex-direction: column; box-sizing: border-box; }
+.video98-notes > .window-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.video98 .video98-who p { margin: 4px 4px 10px; color: var(--w98-text); font: 14px/1.45 var(--w98-font-ui); }
+.video98-who strong { font-size: 20px; line-height: 1.3; }
+.video98-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.video98-actions .btn98 { min-height: 32px; }
+.video98-script { box-sizing: border-box; height: 320px; padding: 4px 14px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.video98-script:focus-visible { outline: 1px dotted var(--w98-text); outline-offset: -4px; }
+.video98 .video98-script h2 { margin: 18px 0 4px; padding: 0; border: 0; color: var(--w98-text); font: bold 15px/1.3 var(--w98-font-ui); }
+.video98 .video98-script h2:first-child { margin-top: 8px; }
+.video98 .video98-script p { margin: 0; color: var(--w98-text); font: 15px/1.6 var(--w98-font-ui); }
+.video98 .video98-script a,
+.video98 .video98-script a:visited { color: var(--w98-text); text-decoration: none; transition: none; }
+.video98 .video98-script a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.video98 .video98-script a:focus-visible { outline: 1px dotted var(--w98-text); outline-offset: 1px; }
+.video98 .video98-script a[aria-current] { background: var(--w98-select-bg); color: var(--w98-select-text); }
+
+@media (max-width: 599px) {
+  .video98 .btn98 { min-height: 44px !important; }
+  .video98 .video98-start { padding: 10px 16px 10px 12px; gap: 10px; }
+  .video98 .video98-strip img { height: 60px; }
+  .video98-actions .btn98 { flex: 1 1 auto; }
+}
+
+@media (min-width: 600px) {
+  .video98 { padding: 24px 24px 32px; }
+  .video98-strip { display: flex; padding: 2px 0; }
+  .video98 .video98-strip button { flex: var(--span) 1 0; }
+}
+
+@media (min-width: 1000px) {
+  .video98 {
+    /* 340px: headline, title bar, deck and gaps around the screen */
+    --player: clamp(620px, min(100vw - 390px, (100dvh - var(--w98-taskbar-h) - 340px) * 16 / 9), 1280px);
+    grid-template-columns: var(--player) minmax(300px, 380px);
+    justify-content: center;
+    padding: 16px 24px;
+  }
+  .video98-line { grid-column: 1 / -1; }
+  .video98-notes { height: 0; min-height: 100%; }
+  .video98-script { flex: 1; height: auto; min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video98-dither { transition: none; }
+}

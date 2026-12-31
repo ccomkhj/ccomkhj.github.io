@@ -1,0 +1,95 @@
+---
+layout: splash
+permalink: /about/video/
+title: "Huijo Kim: video introduction"
+description: "Bring me the problem, not the feature list. Huijo Kim introduces himself in 99 seconds."
+classes: video98-page
+author_profile: false
+# Unlisted, like /card/: reachable by URL only
+sitemap: false
+search: false
+noindex: true
+header:
+  og_image: /assets/video/huijo-intro-poster.jpg # link preview in e-mail and chat; same file as `poster` in _data/intro_video.yml
+---
+{%- comment -%}
+  The intro video as a Win98 media player, to send to companies. Chapters and lines come from
+  _data/intro_video.yml. Styles: _sass/_video98.scss. Behaviour: assets/js/intro-video.js.
+  Without JS: the browser's own controls, and transcript lines that open the mp4 at that second.
+  Subtitles are burned into the video, so there is no <track>: it would show them twice.
+{%- endcomment -%}
+{%- assign v = site.data.intro_video -%}
+{%- assign profile = site.data.profile -%}
+{%- capture mailto -%}mailto:{{ site.author.email }}?subject=A%20problem%20for%20you{%- endcapture -%}
+<div class="video98" id="video98" style="--duration: {{ v.duration }}">
+  <div class="video98-dither" aria-hidden="true"></div>
+
+  <h1 class="video98-line">Bring me the problem, <span>not the feature list.</span></h1>
+
+  <section class="window video98-player" aria-label="Video player">
+    {% include title-bar98.html title="huijo-intro.mp4 - Media Player" close="/" close_label="Close and go to huijo.xyz" %}
+    <div class="window-body">
+      <div class="video98-stage" data-stage>
+        <video controls playsinline preload="metadata" width="1920" height="1080" poster="{{ v.poster | relative_url }}" src="{{ v.file | relative_url }}" aria-label="Huijo Kim introduces himself, with subtitles"></video>
+        <button type="button" class="video98-start" data-start hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7z"/></svg>
+          <span>Play intro</span>
+        </button>
+        <p class="video98-error" data-error hidden>The video did not load. <a href="{{ v.file | relative_url }}">Open the file directly</a>, or read the transcript.</p>
+        <div class="window video98-end" data-end role="group" aria-labelledby="video98-end-title" hidden>
+          <div class="title-bar"><div class="title-bar-text" id="video98-end-title">Your turn</div>
+            <div class="title-bar-controls"><button type="button" aria-label="Close" data-end-close></button></div></div>
+          <div class="window-body">
+            <p>What problem should we talk about?</p>
+            <div class="buttons98">
+              <button type="button" class="btn98" data-replay>Watch again</button>
+              <a class="btn98 btn98--default" href="{{ mailto }}">Email Huijo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video98-deck" data-deck hidden>
+        <input class="video98-seek" data-seek type="range" min="0" max="{{ v.duration }}" step="0.1" value="0" aria-label="Seek">
+        <div class="video98-strip" role="group" aria-label="Chapters">
+          {%- for c in v.chapters %}
+          <button type="button" data-chapter="{{ c.start }}" data-until="{{ c.end }}" style="--span: {{ c.end | minus: c.start }}">
+            <img src="{{ '/assets/video/chapter-' | append: c.id | append: '.jpg' | relative_url }}" alt="" width="320" height="180">
+            <span>{{ c.title }}</span>
+          </button>
+          {%- endfor %}
+        </div>
+        <div class="video98-controls">
+          <button type="button" class="btn98" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M3 1v14l11-7z"/><path class="i-pause" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><span>Play</span></button>
+          <button type="button" class="btn98" data-mute aria-pressed="false">Mute</button>
+          <button type="button" class="btn98" data-speed aria-label="Speed: 1x">1x</button>
+          <span class="video98-time"><span data-now>0:00</span> / <span data-total></span></span>
+          <button type="button" class="btn98" data-full>Full screen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="window video98-notes" aria-label="Contact and transcript">
+    {% include title-bar98.html title="Huijo Kim - Notepad" close="/" close_label="Close and go to huijo.xyz" dialog=true %}
+    <div class="window-body">
+      <div class="video98-who read98">
+        <p><strong>{{ profile.name }}</strong><br>{{ profile.headline }}<br>{{ profile.location }}</p>
+        <div class="video98-actions">
+          <a class="btn98 btn98--default" href="{{ mailto }}">Email Huijo</a>
+          <a class="btn98" href="{{ '/card/' | relative_url }}">Contact card</a>
+          <a class="btn98" href="{{ '/about/' | relative_url }}">About</a>
+        </div>
+      </div>
+      <div class="video98-script field98 read98" data-script tabindex="0" role="region" aria-label="Transcript. Select a line to play from there.">
+        {%- for c in v.chapters %}
+        <h2>{{ c.title }}</h2>
+        <p>
+          {%- for l in c.lines %}<a href="{{ v.file | relative_url }}#t={{ l.at }}" data-at="{{ l.at }}">{{ l.text }}</a> {% endfor -%}
+        </p>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+<script defer src="{{ '/assets/js/intro-video.js' | relative_url }}"></script>
