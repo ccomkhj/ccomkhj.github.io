@@ -14,11 +14,13 @@ layout: default
                   folder of one Explorer window instead (folder tree left, link list right)
     title_prefix  put before each section name in its title bar (e.g. C:\Favorites\);
                   in the explorer view, the root of the address bar
+    headline      true: the first paragraph is the page's one line, large on the desktop, and the
+                  windows come before the shared shell, so a phone starts with the content
     intro_label   label for the first paragraph before the first heading, shown in the Properties dialog
     windows       per section, by heading id: glyph, title, view, glyphs (icons view, one per
                   list item), box ([left, top, width, height] as fractions of the free desktop),
                   dock: left (stack under the Properties dialog), pictures (title for a window
-                  holding the section's <figure>)
+                  holding the section's <figure>, placed by pictures_box, before the section)
 {%- endcomment -%}
 {%- assign marker = '<' | append: page.heading | append: ' id="' -%}
 {%- assign close = '</' | append: page.heading | append: '>' -%}
@@ -29,7 +31,11 @@ layout: default
 {%- endcapture -%}
 
 <div class="desk98" id="desk98">
+  {%- if page.headline %}
+  <p class="desk98-line">{{ intro }}</p>
+  {%- else %}
   {% include desk98-shell.html intro=intro intro_label=page.intro_label %}
+  {%- endif %}
 
   {%- if page.view == "explorer" %}
   {%- assign root_name = page.title_prefix | split: "\" | last | default: page.title %}
@@ -66,6 +72,7 @@ layout: default
     </div>
   </section>
   {%- else %}
+  {%- assign docked = "" -%}
   {%- for part in parts offset: 1 %}
   {%- assign id = part | split: '"' | first -%}
   {%- assign head = part | split: close | first -%}
@@ -79,6 +86,18 @@ layout: default
     {%- assign figure = body | remove_first: before -%}
     {%- assign body = before -%}
   {%- endif %}
+  {%- if figure != "" %}
+  <section class="window window98 desk98-win" data-window="{{ id }}-pictures"{% if w.pictures_box %} data-box="{{ w.pictures_box | join: ' ' }}"{% endif %} aria-label="{{ w.pictures | default: 'Pictures' }}">
+    <div class="title-bar">
+      <div class="title-bar-text"><span class="glyph98">🖼️</span><span>{{ w.pictures | default: "Pictures" }}</span></div>
+      {{ controls }}
+    </div>
+    <div class="window-body window98-body">
+      <div class="desk98-pane desk98-pictures">{{ figure }}</div>
+    </div>
+  </section>
+  {%- endif %}
+  {%- capture win %}
   <section class="window window98 desk98-win" id="{{ id }}" data-window="{{ id }}"{% if w.dock %} data-dock="{{ w.dock }}"{% endif %}{% if w.box %} data-box="{{ w.box | join: ' ' }}"{% endif %} aria-label="{{ name | strip_html }}">
     <div class="title-bar">
       <div class="title-bar-text"><span class="glyph98">{{ w.glyph | default: "📁" }}</span><span>{{ w.title | default: name | prepend: page.title_prefix }}</span></div>
@@ -93,18 +112,13 @@ layout: default
       <div class="status-bar"><p class="status-bar-field" data-status>{{ name | strip_html }}</p><p class="status-bar-field desk98-count" data-count></p></div>
     </div>
   </section>
-  {%- if figure != "" %}
-  <section class="window window98 desk98-win" data-window="{{ id }}-pictures"{% if w.pictures_box %} data-box="{{ w.pictures_box | join: ' ' }}"{% endif %} aria-label="{{ w.pictures | default: 'Pictures' }}">
-    <div class="title-bar">
-      <div class="title-bar-text"><span class="glyph98">🖼️</span><span>{{ w.pictures | default: "Pictures" }}</span></div>
-      {{ controls }}
-    </div>
-    <div class="window-body window98-body">
-      <div class="desk98-pane desk98-pictures">{{ figure }}</div>
-    </div>
-  </section>
-  {%- endif %}
+  {%- endcapture %}
+  {%- if page.headline and w.dock %}{% assign docked = docked | append: win %}{% else %}{{ win }}{% endif %}
   {%- endfor %}
+  {%- endif %}
+  {%- if page.headline %}
+  {% include desk98-shell.html %}
+  {{ docked }}
   {%- endif %}
 </div>
 

@@ -76,18 +76,6 @@
   .fl-l2 { color: #606060; }
 }
 
-/* The page's one line, on the desktop above the lead window. Its left edge matches where
-   desk98.js puts undocked windows. */
-.desk98 .pf98-line {
-  margin: 4px 4px 14px;
-  color: var(--w98-highlight);
-  font: bold clamp(17px, 1.65vw, 28px)/1.15 var(--w98-font-ui);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-  -webkit-font-smoothing: antialiased;
-}
-.desk98--live .pf98-line { position: absolute; left: 408px; right: 10px; top: 10px; margin: 0; }
-
 /* Name, what it does, and the way in */
 .pf98-about {
   flex: none;

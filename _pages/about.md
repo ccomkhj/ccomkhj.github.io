@@ -5,7 +5,7 @@ author_profile: false
 title: "About"
 heading: h3
 view: notepad
-intro_label: Motto
+headline: true
 windows:
   - id: core-pillars
     glyph: "⚙️"
@@ -16,13 +16,13 @@ windows:
   - id: things-i-am-proud-of
     glyph: "📝"
     title: proud.txt - Notepad
-    box: [0, 0, 0.5, 0.66]
+    box: [0.57, 0.055, 0.43, 0.945]
     pictures: pyconde.jpg - Imaging
-    pictures_box: [0.04, 0.69, 0.5, 0.31]
+    pictures_box: [0, 0.055, 0.56, 0.54]
   - id: things-i-believe
     glyph: "📝"
     title: believe.txt - Notepad
-    box: [0.46, 0.05, 0.54, 0.95]
+    box: [0, 0.61, 0.56, 0.39]
 ---
 
 Hacker by day, lifelong learner by night.
@@ -60,10 +60,11 @@ _Eager to expand this list—and myself—through life's adventures._
 
 <figure class="presentation-gallery">
   <div class="presentation-gallery__grid">
-    <img src="../assets/images/presentation-pyconde-1.jpg" alt="Presenting at PyConDE and PyData">
-    <img src="../assets/images/presentation-pyconde-2.jpg" alt="Speaking to a conference audience">
-    <img src="../assets/images/presentation-pyconde-3.jpg" alt="Sharing lessons on stage">
+    <img src="../assets/images/presentation-pyconde-1-1800.jpg" alt="Huijo Kim on stage, facing the audience in a lecture hall">
+    <img src="../assets/images/presentation-pyconde-2-1800.jpg" alt="Huijo Kim at the lectern, with rows of listeners and the slides behind">
+    <img src="../assets/images/presentation-pyconde-3-1800.jpg" alt="Huijo Kim at the lectern, explaining a slide">
   </div>
+  <figcaption>Huijo Kim on stage at <a href="https://pycon.de/archive/2026/talks/agent-based-hyperparameter-optimization-for-gradient-boosted-trees/">PyConDE &amp; PyData 2026</a></figcaption>
 </figure>
 
 ### Things I believe

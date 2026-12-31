@@ -272,11 +272,37 @@ a.desk98-row:focus * { color: var(--w98-select-text) !important; }
   .desk98-row-meta { display: none; }
 }
 
-/* Pictures: the section's <figure>, side by side on a grey canvas */
-.desk98-pictures { padding: 4px; background: var(--w98-shadow); }
-.desk98-pictures figure { margin: 0; height: 100%; }
-.desk98-pictures .presentation-gallery__grid { height: 100%; gap: 4px; }
-.desk98-pictures .presentation-gallery__grid img { height: 100%; min-height: 140px; border: 0; box-shadow: var(--w98-bevel-field); }
+/* The page's one line, on the desktop above the lead window (/about/, /portfolio/). Its left edge
+   matches where desk98.js puts undocked windows. */
+.desk98 .desk98-line {
+  margin: 4px 4px 14px;
+  color: var(--w98-highlight);
+  font: bold clamp(17px, 1.65vw, 28px)/1.15 var(--w98-font-ui);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  -webkit-font-smoothing: antialiased;
+}
+.desk98--live .desk98-line { position: absolute; left: 408px; right: 10px; top: 10px; margin: 0; }
+
+/* Pictures: one photo on the stage, the rest one click away. desk98.js builds the stage and
+   turns the grid into its strip; without it the photos simply sit in the grid. */
+.desk98-pictures { display: flex; padding: 0; overflow: hidden; }
+.desk98-pictures figure { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.desk98-pictures figcaption { margin: 0; font: 13px/1.35 var(--w98-font-ui); color: var(--w98-text); }
+.desk98-stage { flex: 1; min-height: 0; overflow: hidden; background: var(--w98-dark); box-shadow: var(--w98-bevel-field); }
+.desk98-stage img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 82% 60%; border-radius: 0; }
+.desk98:not(.desk98--live) .desk98-stage { flex: none; aspect-ratio: 3 / 2; }
+.desk98-strip { flex: none; display: flex; align-items: center; gap: 6px; }
+.desk98-strip figcaption { flex: 1; padding-left: 6px; }
+.desk98 .desk98-strip button { flex: none; width: 66px; min-width: 0; height: 46px; min-height: 0; padding: 3px; background: var(--w98-face); box-shadow: var(--w98-bevel-raised); }
+.desk98 .desk98-strip button[aria-pressed=true] { box-shadow: var(--w98-bevel-pressed); background: var(--w98-select-bg); }
+.desk98 .desk98-strip button:focus-visible { outline: 1px dotted var(--w98-text); outline-offset: 1px; }
+.desk98-strip img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+/* The page's one move: from the audience back to the whole room, and who is talking to it. */
+@media (prefers-reduced-motion: no-preference) {
+  .desk98-stage--reveal img { transform-origin: 14% 52%; animation: desk98-reveal 4.5s .3s cubic-bezier(.45, 0, .15, 1) backwards; }
+}
+@keyframes desk98-reveal { from { transform: scale(2.4); } }
 
 /* Properties dialog */
 .desk98-props .window98-body { gap: 8px; margin: 8px 10px 10px; }

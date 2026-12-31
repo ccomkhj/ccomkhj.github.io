@@ -81,6 +81,36 @@
     if (field) field.textContent = n + " object(s)";
   }
 
+  /* Pictures: the first photo on the stage, all of them as buttons in the strip below. */
+  root.querySelectorAll(".desk98-pictures figure").forEach(function (figure) {
+    var photos = Array.prototype.slice.call(figure.querySelectorAll("img"));
+    var stage = document.createElement("div"), strip = document.createElement("div");
+    var shown = photos[0].cloneNode();
+    stage.className = "desk98-stage";
+    strip.className = "desk98-strip";
+    stage.append(shown);
+    photos.forEach(function (photo, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Show photo " + (i + 1) + ": " + photo.alt);
+      b.setAttribute("aria-pressed", i === 0);
+      b.addEventListener("click", function () {
+        stage.classList.remove("desk98-stage--reveal");
+        shown.src = photo.src;
+        shown.alt = b.dataset.alt;
+        strip.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+      });
+      b.dataset.alt = photo.alt;
+      photo.alt = "";
+      b.append(photo);
+      strip.append(b);
+    });
+    var caption = figure.querySelector("figcaption");
+    if (caption) strip.append(caption);
+    figure.replaceChildren(stage, strip);
+    stage.classList.add("desk98-stage--reveal");
+  });
+
   /* The status bar describes the icon or shortcut under the pointer or focus, as Explorer does. */
   function describe(e) {
     var t = e.target.closest && e.target.closest(".desk98-tile, .desk98-row[href]");
