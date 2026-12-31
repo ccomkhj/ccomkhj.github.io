@@ -188,7 +188,7 @@ async function home(browser, origin) {
   check((await page.evaluate(() => document.activeElement.textContent)).startsWith("Fixture A"), "Tab from Read my writings reaches the first pick");
   await page.focus(".welcome98-item[data-latest]");
   await page.keyboard.press("ArrowDown");
-  check(await page.evaluate(() => document.activeElement.classList.contains("on") && /Who is Huijo/.test(document.activeElement.textContent)),
+  check(await page.evaluate(() => document.activeElement.classList.contains("on") && /See what I've built/.test(document.activeElement.textContent)),
     "ArrowDown moves to the next Welcome item");
   check(errors.length === 0, `no script errors on / ${errors.join(" | ")}`);
   await ctx.close();

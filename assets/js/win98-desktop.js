@@ -26,6 +26,7 @@
   var posts = JSON.parse(document.getElementById("desktop98-posts").textContent);
   var featuredData = document.getElementById("desktop98-featured");
   var featured = JSON.parse(featuredData.textContent); /* top three by featured_rank */
+  var projects = JSON.parse(document.getElementById("desktop98-projects").textContent);
   var bio = bioParagraphs();
   /* Read now: terminal-shell.js strips ?cmd= from the URL at DOMContentLoaded. */
   var bioRequested = new URLSearchParams(location.search).get("cmd") === "cat_bio";
@@ -309,8 +310,27 @@
     return box;
   }
 
+  /* The projects that lead /portfolio/, each linking to its window there. */
+  function leadProjects() {
+    var box = document.createDocumentFragment();
+    projects.forEach(function (project) {
+      var row = para("", "welcome98-project"), glyph = document.createElement("span");
+      var text = document.createElement("span"), a = document.createElement("a");
+      glyph.className = "glyph98";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = project.glyph;
+      a.href = project.url;
+      a.textContent = project.title;
+      text.append(a, document.createElement("br"), project.summary);
+      row.append(glyph, text);
+      box.appendChild(row);
+    });
+    return box;
+  }
+
   function showWelcomeItem(i) {
     var item = welcomeItems[i];
+    if (item.classList.contains("on") && welcomeDesc.firstChild) return; /* already showing: don't retype it */
     var text = item.dataset.desc || bio[0] || "";
     welcomeItems.forEach(function (el) {
       el.classList.toggle("on", el === item);
@@ -320,7 +340,12 @@
     var h = document.createElement("h4");
     h.textContent = item.children[0].textContent + " " + item.children[1].textContent;
     var typed = para("", "welcome98-caret");
+    /* The rest of the text holds its place unseen, so nothing below moves while it types. */
+    var shown = typed.appendChild(document.createElement("span"));
+    var ahead = typed.appendChild(document.createElement("span"));
+    ahead.style.visibility = "hidden";
     welcomeDesc.append(h, typed);
+    if (item.hasAttribute("data-projects")) welcomeDesc.appendChild(leadProjects());
     if (item.hasAttribute("data-latest") && featured.length) welcomeDesc.appendChild(featuredPicks());
     if (item.hasAttribute("data-latest") && posts.length) {
       var latest = document.createElement("a");
@@ -336,11 +361,13 @@
     welcomeDesc.appendChild(para()).appendChild(hint);
 
     clearInterval(typing);
-    if (reduced) { typed.textContent = text; return; }
+    if (reduced) { shown.textContent = text; return; }
+    ahead.textContent = text;
     var n = 0;
     typing = setInterval(function () {
       n += 3;
-      typed.textContent = text.slice(0, n);
+      shown.textContent = text.slice(0, n);
+      ahead.textContent = text.slice(n);
       if (n >= text.length) clearInterval(typing);
     }, 16);
   }

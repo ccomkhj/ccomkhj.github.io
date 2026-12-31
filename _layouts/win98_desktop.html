@@ -81,11 +81,11 @@ layout: default
   }
 
   /* Welcome */
-  .welcome98-head { flex: none; padding: 14px 16px; background: linear-gradient(90deg, #000080, #1084d0 60%, #7cc4ff); color: #fff; }
-  .welcome98-title { font: 26px/1.1 "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; letter-spacing: .3px; }
-  .welcome98-title b { font-family: "Arial Black", Arial, sans-serif; }
-  .welcome98-title sup { margin-left: 2px; font: bold 15px Arial, sans-serif; color: #ffd84a; }
-  .welcome98-sub { margin-top: 4px; opacity: .9; }
+  .welcome98-head { flex: none; padding: 18px 20px; background: linear-gradient(90deg, #000080, #1084d0 60%, #7cc4ff); color: #fff; }
+  .welcome98-head h1 { margin: 0; border: 0; color: inherit; font: 36px/1.1 "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; letter-spacing: .3px; }
+  .welcome98-head h1 b { font-family: "Arial Black", Arial, sans-serif; }
+  .welcome98-head h1 sup { margin-left: 2px; font: bold 18px Arial, sans-serif; color: #ffd84a; }
+  .welcome98-head p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
   .welcome98-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 200px 1fr; gap: 10px; }
   .welcome98-menu { display: flex; flex-direction: column; gap: 4px; }
   .welcome98-item {
@@ -108,8 +108,10 @@ layout: default
   .welcome98-desc ol { margin: 0 0 8px; padding-left: 20px; font-size: 13px; }
   .welcome98-desc li { margin: 0 0 3px; }
   .welcome98-desc .badges98 { margin-left: 6px; }
+  .welcome98-project { display: grid; grid-template-columns: 26px minmax(0, 1fr); margin: 0 0 9px; }
+  .welcome98-project a { font-weight: bold; }
   .welcome98-desc .welcome98-label { margin: 0 0 2px; font-weight: bold; }
-  .welcome98-caret::after { content: "\258C"; animation: blink98 1s steps(1) infinite; }
+  .welcome98-caret span:first-child::after { content: "\258C"; animation: blink98 1s steps(1) infinite; }
   @keyframes blink98 { 50% { opacity: 0; } }
   .welcome98-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
@@ -342,7 +344,12 @@ layout: default
     .boot98-flag { grid-template-columns: 28px 28px; }
     .boot98-flag i { height: 26px; }
     .boot98-word .name, .boot98-word .ver { font-size: 44px; }
-    .welcome98-main { grid-template-columns: 1fr; }
+    .welcome98-head { padding: 14px 16px; }
+    .welcome98-head h1 { font-size: 26px; }
+    .welcome98-head h1 sup { font-size: 15px; }
+    .welcome98-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .welcome98-menu { display: grid; grid-template-columns: 1fr 1fr; }
+    .welcome98-item { min-height: 44px; box-sizing: border-box; }
     .explorer98-row { grid-template-columns: minmax(0, 1fr) 70px; }
     .explorer98-row span:nth-child(2) { display: none; }
     .taskbar98 .taskbar98-task { flex-basis: 90px; }
@@ -390,24 +397,24 @@ layout: default
       </noscript>
 
       <div class="desktop98-windows">
-        <section class="window window98" data-window="welcome" data-w="620" data-h="460" data-center hidden aria-label="Welcome">
+        <section class="window window98" data-window="welcome" data-w="760" data-h="490" data-center hidden aria-label="Welcome">
           <div class="title-bar">
             <div class="title-bar-text"><span class="glyph98">👋</span><span>Welcome</span></div>
             <div class="title-bar-controls"><button aria-label="Minimize" data-act="min"></button><button aria-label="Maximize" data-act="max"></button><button aria-label="Close" data-act="close"></button></div>
           </div>
           <div class="window-body window98-body">
             <div class="welcome98-head">
-              <div class="welcome98-title">Welcome to <b>Huijo</b><sup>98</sup></div>
-              <div class="welcome98-sub">a pile of thoughts: machine learning, startups, and reflections</div>
+              <h1>Welcome to <b>Huijo</b><sup>98</sup></h1>
+              <p>a pile of thoughts: machine learning, startups, and reflections</p>
             </div>
             <div class="welcome98-main">
               <div class="welcome98-menu">
                 <a class="welcome98-item" href="{{ '/writings/' | relative_url }}" data-latest
                    data-desc="{{ site.posts | size }} posts on machine learning, forecasting, computer vision and MLOps, plus essays on mindset, growth, decisions and careers."><span class="glyph98">📚</span><span>Read my writings</span></a>
+                <a class="welcome98-item" href="{{ '/portfolio/' | relative_url }}" data-projects
+                   data-desc="Agent workflows, self-improving harnesses, agentic ML, and applied systems."><span class="glyph98">💼</span><span>See what I've built</span></a>
                 <!-- no data-desc: shows the first paragraph of BIO (terminal-commands.js) -->
                 <a class="welcome98-item" href="{{ '/about/' | relative_url }}" data-open="system"><span class="glyph98">👤</span><span>Who is Huijo?</span></a>
-                <a class="welcome98-item" href="{{ '/portfolio/' | relative_url }}"
-                   data-desc="Agent workflows, self-improving harnesses, agentic ML, and applied systems."><span class="glyph98">💼</span><span>See what I've built</span></a>
                 <a class="welcome98-item" href="{{ '/terminal/' | relative_url }}" data-open="dos"
                    data-desc="Prefer a keyboard? Try: help, ls writings, find &lt;query&gt;."><span class="glyph98">⌨️</span><span>Open MS-DOS Prompt</span></a>
               </div>
@@ -617,6 +624,14 @@ Thanks for stopping by.</textarea>
   {%- endfor -%}
 ]{%- endcapture %}
 <script type="application/json" id="desktop98-featured" data-total="{{ featured_posts.size }}" data-all="{{ '/writings/#featured' | relative_url }}">{{ featured_json | replace: "<", "\u003c" }}</script>
+{%- comment -%} The projects that lead /portfolio/ (the first three in _data/portfolio.yml) {%- endcomment -%}
+{%- capture projects_json -%}[
+  {%- for p in site.data.portfolio.projects limit: 3 -%}
+  {%- assign hash = "/portfolio/#" | append: p.id -%}
+  {"title": {{ p.name | jsonify }}, "glyph": {{ p.glyph | jsonify }}, "url": {{ hash | relative_url | jsonify }}, "summary": {{ p.summary | jsonify }}}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+]{%- endcapture %}
+<script type="application/json" id="desktop98-projects">{{ projects_json | replace: "<", "\u003c" }}</script>
 <script type="application/json" id="desktop98-posts">[
   {%- for post in site.posts limit: 1 -%}
   {"title": {{ post.title | jsonify | replace: "</", "<\/" }}, "url": {{ post.url | relative_url | jsonify }}, "date": {{ post.date | date: "%Y-%m-%d" | jsonify }}, "tag": {{ post.tags | first | default: "Note" | jsonify }}}{% unless forloop.last %},{% endunless %}
