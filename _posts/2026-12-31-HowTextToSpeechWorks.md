@@ -22,6 +22,14 @@ How good a voice sounds and whether it says the right words are two different th
 
 We judge a voice mostly by the third one. In my project, the first two are what breaks. This post follows one sentence through all three, and then looks at what separates the models you can pick today.
 
+Here is the short version, in under two minutes. My doodle presents it with a clone of my voice, and product-demo made the video:
+
+<figure>
+  <video controls playsinline preload="none" width="1920" height="1080" style="width: 100%; height: auto;" poster="{{ '/assets/video/how-text-to-speech-works.jpg' | relative_url }}" src="{{ '/assets/video/how-text-to-speech-works.mp4' | relative_url }}" aria-label="A drawing of Huijo explains why a good voice can say the wrong words, and how writing text out fixes it. Subtitles are part of the picture."></video>
+</figure>
+
+The voice runs on my own Mac. That is the idea behind my other side project too: [jocal](https://github.com/ccomkhj/jocal) runs a language model there with one command.
+
 ## 1. One sentence, three steps
 
 This is "Text to speech looks like one problem. It is three." inside [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), the free default in product-demo. It has 82 million parameters and runs on a laptop CPU.
@@ -65,6 +73,10 @@ The other way is to drop phonemes and let the voice model learn to read from exa
 ## 3. Timing
 
 Something has to decide that "to" lasts 75 ms and "speech" 325 ms. There are three ways to do it.
+
+<figure>
+  <img src="{{ '/assets/images/tts/timing-ways.png' | relative_url }}" alt="One sentence on a time axis, timed three ways. Kokoro gives every word a fixed slot. F5-TTS fixes only the total length. Qwen3-TTS writes 80 ms slices until it stops, between 3.12 and 3.76 seconds in 20 takes.">
+</figure>
 
 **Predict it.** A small network guesses a duration for every phoneme. After that, everything can be generated at once. [FastSpeech 2](https://arxiv.org/abs/2006.04558) and [StyleTTS 2](https://arxiv.org/abs/2306.07691), which Kokoro is built on, work this way. It is fast, and it can hardly skip a word, because every phoneme has its slot.
 
@@ -122,6 +134,10 @@ The last one almost went into this post as "all 20 performances have the right w
 
 In these models, one second of audio is 24,000 numbers. [WaveNet](https://arxiv.org/abs/1609.03499) predicted them one by one in 2016, and it was slow. Most systems since then predict something smaller first and let a decoder turn it into samples. It is usually one of three things.
 
+<figure>
+  <img src="{{ '/assets/images/tts/sound-ways.png' | relative_url }}" alt="80 milliseconds of speech as 6 to 8 columns of a spectrogram, as 16 codec tokens, and as one vector. A decoder turns each of them into 1,920 audio samples.">
+</figure>
+
 **A spectrogram.** A picture of which frequencies are loud when, with roughly 80 to 100 columns per second. [Tacotron 2](https://arxiv.org/abs/1712.05884) and F5-TTS predict this. (Kokoro skips this step. It predicts pitch and loudness, and its decoder makes audio directly from those and the phonemes.)
 
 **Codec tokens.** A neural codec works like a very aggressive MP3. It turns a slice of audio into a few integers, and back. Each integer is a row number in a learned table of sounds, a *codebook*. Now speech is a list of integers, and you can train a language model on it. For Qwen3-TTS, with 12.5 slices per second, 16 codebooks and 2,048 rows in each:
@@ -154,6 +170,12 @@ I tried both on my own voice. With the recording as a prompt, the clone copied h
 | [Drama 3](https://arxiv.org/abs/2610.18010), 35B | Text | By frame | 10 codes, 21.5/s | Own license |
 | [VoxCPM2](https://arxiv.org/abs/2606.06928), 2B | Text | By frame | Vectors, 6.25/s | Apache 2.0 |
 | [Phonon](https://huggingface.co/gradium/phonon-31m-en), 41M with decoder | Text | By frame | Vectors, 12.5/s | Apache 2.0 |
+
+The same choices as a picture, read from left to right:
+
+<figure>
+  <img src="{{ '/assets/images/tts/model-routes.png' | relative_url }}" alt="Four routes from text to sound. Kokoro reads phonemes, predicts a length for every sound and outputs audio. F5-TTS reads letters, fixes the total length and predicts a spectrogram. In Qwen3-TTS, Drama 3, VoxCPM2 and Phonon one language model does the reading and the timing; the first two predict codes, the other two vectors.">
+</figure>
 
 The last four are language models with an audio decoder attached. For Drama 3 that is literal: its training started from the text model Qwen3.5, including the [linear attention](/VariationOfMHA/) I wrote about before. The recipe also works small: Phonon has half the parameters of Kokoro and ranks higher.
 
